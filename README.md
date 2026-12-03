@@ -74,3 +74,4 @@ case_study_1_cyclistic_sdp/
 4. **Execução:** Rode um **Dry run** para validar o grafo e execute o pipeline completo (**Run pipeline**).
 5. **Auditoria:** Execute os notebooks em `governance/` na ordem (`01_validate_37_files`, `02_event_log_quality` e `03_validate_gold_tables`) para validar arquivos ingeridos, reconciliação zero-perda, métricas de *Expectations* e integridade das *Materialized Views* Gold.
 6. **Camada de BI:** Conecte o Power BI Desktop ao catálogo `case_study_1`, schema `03_gold`, consumindo as quatro *Materialized Views*.
+7. ![Pipeline Graph](assets/pipeline_graph.png)
