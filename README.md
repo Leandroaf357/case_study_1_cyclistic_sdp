@@ -8,6 +8,8 @@ Pipeline de Engenharia de Dados ponta a ponta construído no **Databricks** (**S
 
 O pipeline orquestra **7 datasets** conectados em grafo declarativo:
 
+![Grafo do Pipeline Cyclistic SDP](assets/pipeline_graph.png)
+
 1. **Bronze (`case_study_1.01_bronze.trips_bronze`)**
    * Ingestão incremental via Auto Loader (`cloudFiles`, formato CSV, `recursiveFileLookup = true`, `pathGlobFilter = "*.csv"`) a partir do Volume `/Volumes/case_study_1/00_landing/raw_files`.
    * Schema explícito com captura de anomalias em `_rescued_data` e metadados de linhagem (`source_file_name`, `source_file_path`, `ingestion_timestamp`).
@@ -46,6 +48,8 @@ O pipeline orquestra **7 datasets** conectados em grafo declarativo:
 
 ```text
 case_study_1_cyclistic_sdp/
+├── assets/
+│   └── pipeline_graph.png
 ├── config/
 │   └── pipeline_config.yaml
 ├── governance/
