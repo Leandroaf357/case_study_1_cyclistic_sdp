@@ -1,0 +1,22 @@
+# Dados brutos e arquivos compactados
+*.csv
+*.zip
+*.parquet
+raw_files/
+
+# Python e ambientes virtuais
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# IDEs, Power BI e arquivos temporarios do sistema
+.vscode/
+.idea/
+*.pbix
+.DS_Store
+Thumbs.db
+*.log

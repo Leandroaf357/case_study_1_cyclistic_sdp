@@ -1,0 +1,27 @@
+project:
+  name: "case_study_1_cyclistic_sdp"
+  version: "1.0.0"
+
+unity_catalog:
+  catalog: "case_study_1"
+  schemas:
+    landing: "00_landing"
+    bronze: "01_bronze"
+    silver: "02_silver"
+    gold: "03_gold"
+  volume_name: "raw_files"
+  volume_path: "/Volumes/case_study_1/00_landing/raw_files"
+  event_log_table: "pipeline_event_log"
+
+ingestion:
+  file_format: "csv"
+  header: true
+  recursive_file_lookup: true
+  path_glob_filter: "*.csv"
+
+data_quality:
+  min_duration_seconds: 1
+  max_duration_minutes: 1440
+  short_ride_threshold_seconds: 60
+  valid_member_types: ["member", "casual"]
+  valid_bike_types: ["classic_bike", "electric_bike", "docked_bike"]
