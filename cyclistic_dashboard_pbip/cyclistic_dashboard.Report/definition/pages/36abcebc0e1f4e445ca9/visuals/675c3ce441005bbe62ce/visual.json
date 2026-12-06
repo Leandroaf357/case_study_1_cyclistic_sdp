@@ -1,0 +1,81 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "675c3ce441005bbe62ce",
+  "position": {
+    "x": 0,
+    "y": 432.85714285714289,
+    "z": 4001,
+    "height": 287.14285714285717,
+    "width": 432.85714285714289,
+    "tabOrder": 4001
+  },
+  "visual": {
+    "visualType": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+    "query": {
+      "queryState": {
+        "content": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_top_stations_geo"
+                    }
+                  },
+                  "Property": "HTML_Frota_03_Top_Estacoes_Neon"
+                }
+              },
+              "queryRef": "gold_top_stations_geo.HTML_Frota_03_Top_Estacoes_Neon",
+              "nativeQueryRef": "HTML_Frota_03_Top_Estacoes_Neon"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "compatibility": [
+        {
+          "properties": {
+            "legacyRendering": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

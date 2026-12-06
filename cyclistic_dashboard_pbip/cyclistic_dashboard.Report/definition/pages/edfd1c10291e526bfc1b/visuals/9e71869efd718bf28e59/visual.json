@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "9e71869efd718bf28e59",
+  "position": {
+    "x": 14.285714285714286,
+    "y": 95.714285714285722,
+    "z": 1000,
+    "height": 101.42857142857143,
+    "width": 1244.2857142857144,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+    "query": {
+      "queryState": {
+        "content": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_daily_kpis"
+                    }
+                  },
+                  "Property": "HTML_Cards_KPI"
+                }
+              },
+              "queryRef": "gold_daily_kpis.HTML_Cards_KPI",
+              "nativeQueryRef": "HTML_Cards_KPI"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "compatibility": [
+        {
+          "properties": {
+            "legacyRendering": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

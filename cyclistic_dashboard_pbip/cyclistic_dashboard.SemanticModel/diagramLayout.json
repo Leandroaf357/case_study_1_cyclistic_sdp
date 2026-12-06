@@ -1,0 +1,126 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 104.28571428571429,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0.85714285714294647,
+            "y": 0
+          },
+          "nodeIndex": "gold_bike_type_performance",
+          "nodeLineageTag": "c2ca890f-6cca-404e-a8ce-5a7d003ca50f",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 494.94139194139154,
+            "y": 0
+          },
+          "nodeIndex": "gold_daily_kpis",
+          "nodeLineageTag": "9b27c6cd-d582-4819-8ccb-2a451398f240",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1427.6336996336993,
+            "y": 0
+          },
+          "nodeIndex": "gold_hourly_weekday_pattern",
+          "nodeLineageTag": "aed3c37b-f5ba-4f57-8b8c-2357bde8f5b1",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 977.249084249084,
+            "y": 0
+          },
+          "nodeIndex": "gold_top_stations_geo",
+          "nodeLineageTag": "4df02746-0c6a-496b-9337-810fc5a85a63",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 0.38095238095232276,
+            "y": 425.91575091575095
+          },
+          "nodeIndex": "dAno",
+          "nodeLineageTag": "5e9546ee-1aa5-4fb0-8c01-e86bde331042",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 497.267399267399,
+            "y": 432.01465201465186
+          },
+          "nodeIndex": "dAnoMes",
+          "nodeLineageTag": "80cdef7c-289f-40c4-89de-e95b22f4045b",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 983.85001887223461,
+            "y": 424.62817638070692
+          },
+          "nodeIndex": "dCalendario",
+          "nodeLineageTag": "55dd8f17-13c0-4bc0-9baf-18582e62de56",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1426.4223240489771,
+            "y": 436.94778782405314
+          },
+          "nodeIndex": "dPerfil",
+          "nodeLineageTag": "4c8fa322-0031-44d1-983e-85e0eb34f553",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 7
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 70,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

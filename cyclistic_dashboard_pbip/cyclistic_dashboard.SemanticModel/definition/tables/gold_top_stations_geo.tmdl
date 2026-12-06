@@ -1,0 +1,285 @@
+table gold_top_stations_geo
+	lineageTag: 4df02746-0c6a-496b-9337-810fc5a85a63
+
+	measure 'Total Partidas (Estações)' = SUM('gold_top_stations_geo'[total_departures])
+		formatString: #,0
+		displayFolder: 05. Estações
+		lineageTag: 660e75f1-cbb8-4900-b189-d20d3eda0193
+
+	measure 'Duração Média (Estações)' = DIVIDE(SUMX('gold_top_stations_geo', 'gold_top_stations_geo'[avg_duration_min] * 'gold_top_stations_geo'[total_departures]), [Total Partidas (Estações)])
+		formatString: 0.00
+		displayFolder: 05. Estações
+		lineageTag: 7ab80034-bdc5-44e2-a8ba-fce93d103edd
+
+	measure HTML_Frota_02_Mapa_Estacoes_Neon =
+			
+			VAR tEstacoes =
+			    FILTER (
+			        SUMMARIZE (
+			            gold_top_stations_geo,
+			            gold_top_stations_geo[start_station_name],
+			            "Lat", AVERAGE ( gold_top_stations_geo[station_lat] ),
+			            "Lng", AVERAGE ( gold_top_stations_geo[station_lng] ),
+			            "Vol", SUM ( gold_top_stations_geo[total_departures] )
+			        ),
+			        NOT ISBLANK ( [Lat] ) && NOT ISBLANK ( [Lng] ) && [Vol] > 0
+			    )
+			VAR tTop = TOPN ( 80, tEstacoes, [Vol], DESC )
+			VAR tRank =
+			    ADDCOLUMNS (
+			        tTop,
+			        "Rk", RANKX ( tTop, [Vol], , DESC, DENSE )
+			    )
+			
+			VAR minLat = MINX ( tRank, [Lat] )
+			VAR maxLat = MAXX ( tRank, [Lat] )
+			VAR minLng = MINX ( tRank, [Lng] )
+			VAR maxLng = MAXX ( tRank, [Lng] )
+			VAR maxVol = MAXX ( tRank, [Vol] )
+			
+			VAR spanLat = IF ( maxLat = minLat, 0.01, maxLat - minLat )
+			VAR spanLng = IF ( maxLng = minLng, 0.01, maxLng - minLng )
+			VAR maxVolSafe = IF ( ISBLANK ( maxVol ) || maxVol = 0, 1, maxVol )
+			
+			VAR svgW  = 560
+			VAR svgH  = 390
+			VAR padX  = 34
+			VAR padY  = 28
+			VAR plotW = svgW - ( padX * 2 )
+			VAR plotH = svgH - ( padY * 2 )
+			
+			VAR pontosSVG =
+			    CONCATENATEX (
+			        tRank,
+			        VAR xPos = padX + DIVIDE ( [Lng] - minLng, spanLng ) * plotW
+			        VAR yPos = padY + plotH - DIVIDE ( [Lat] - minLat, spanLat ) * plotH
+			        VAR raio = 3.2 + SQRT ( DIVIDE ( [Vol], maxVolSafe ) ) * 11.5
+			        VAR cor =
+			            SWITCH (
+			                TRUE (),
+			                [Rk] <= 5,  "#FFD600",
+			                [Rk] <= 20, "#FF6B00",
+			                "#FF2E93"
+			            )
+			        VAR opacidade =
+			            SWITCH (
+			                TRUE (),
+			                [Rk] <= 5,  "0.95",
+			                [Rk] <= 20, "0.82",
+			                "0.62"
+			            )
+			        VAR halo =
+			            IF (
+			                [Rk] <= 5,
+			                "<circle cx='" & FORMAT ( xPos, "0.0", "en-US" ) & "' cy='" & FORMAT ( yPos, "0.0", "en-US" ) & "' r='" & FORMAT ( raio + 5, "0.0", "en-US" ) & "' fill='#FF2E93' fill-opacity='0.22'/>",
+			                ""
+			            )
+			        VAR rotulo =
+			            IF (
+			                [Rk] <= 3,
+			                "<text x='" & FORMAT ( xPos + raio + 5, "0.0", "en-US" ) & "' y='" & FORMAT ( yPos + 3, "0.0", "en-US" ) & "' fill='#FFFFFF' font-size='10' font-weight='700'>" & "#" & [Rk] & " " & LEFT ( [start_station_name], 18 ) & "</text>",
+			                ""
+			            )
+			        RETURN
+			            halo &
+			            "<circle cx='" & FORMAT ( xPos, "0.0", "en-US" ) & "' cy='" & FORMAT ( yPos, "0.0", "en-US" ) & "' r='" & FORMAT ( raio, "0.0", "en-US" ) & "' fill='" & cor & "' fill-opacity='" & opacidade & "' stroke='#161024' stroke-width='0.8' filter='url(#mapGlow)'/>" &
+			            rotulo,
+			        "",
+			        [Vol], ASC
+			    )
+			
+			RETURN
+			"
+			<style>
+			    html, body {
+			        margin: 0 !important;
+			        padding: 0 !important;
+			        width: 100% !important;
+			        height: 100% !important;
+			        overflow: hidden !important;
+			        background: transparent !important;
+			        font-family: 'Segoe UI', sans-serif;
+			    }
+			</style>
+			
+			<div style='
+			    background: radial-gradient(circle at 60% 45%, #23143A 0%, #140D22 65%, #0F091A 100%);
+			    border: 1px solid #35214D;
+			    border-radius: 10px;
+			    padding: 12px 16px;
+			    width: 100%;
+			    height: 100vh;
+			    box-sizing: border-box;
+			    display: flex;
+			    flex-direction: column;
+			    justify-content: space-between;
+			'>
+			    <div style='display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; flex-shrink: 0;'>
+			        <div style='font-size: 13px; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'>
+			            Mapa de Calor Geográfico • Top 80 Estações (Chicago)
+			        </div>
+			        <div style='display: flex; gap: 10px; font-size: 10px; font-weight: 700; flex-shrink: 0; white-space: nowrap;'>
+			            <span style='color: #FFE866;'>● Top 5</span>
+			            <span style='color: #FF9E57;'>● Top 6–20</span>
+			            <span style='color: #FF99C8;'>● Demais</span>
+			        </div>
+			    </div>
+			
+			    <div style='flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center;'>
+			        <svg viewBox='0 0 " & svgW & " " & svgH & "' preserveAspectRatio='xMidYMid meet' style='width: 100%; height: 100%; display: block;'>
+			            <defs>
+			                <filter id='mapGlow' x='-30%' y='-30%' width='160%' height='160%'>
+			                    <feGaussianBlur stdDeviation='2.2' result='blur'/>
+			                    <feMerge>
+			                        <feMergeNode in='blur'/>
+			                        <feMergeNode in='SourceGraphic'/>
+			                    </feMerge>
+			                </filter>
+			            </defs>
+			
+			            <!-- GRADE GEOGRÁFICA NEON -->
+			            <line x1='" & padX & "' y1='" & ( padY + plotH * 0.25 ) & "' x2='" & ( svgW - padX ) & "' y2='" & ( padY + plotH * 0.25 ) & "' stroke='#2D1B46' stroke-width='1' stroke-dasharray='3,4'/>
+			            <line x1='" & padX & "' y1='" & ( padY + plotH * 0.50 ) & "' x2='" & ( svgW - padX ) & "' y2='" & ( padY + plotH * 0.50 ) & "' stroke='#2D1B46' stroke-width='1' stroke-dasharray='3,4'/>
+			            <line x1='" & padX & "' y1='" & ( padY + plotH * 0.75 ) & "' x2='" & ( svgW - padX ) & "' y2='" & ( padY + plotH * 0.75 ) & "' stroke='#2D1B46' stroke-width='1' stroke-dasharray='3,4'/>
+			            <line x1='" & ( padX + plotW * 0.25 ) & "' y1='" & padY & "' x2='" & ( padX + plotW * 0.25 ) & "' y2='" & ( svgH - padY ) & "' stroke='#2D1B46' stroke-width='1' stroke-dasharray='3,4'/>
+			            <line x1='" & ( padX + plotW * 0.50 ) & "' y1='" & padY & "' x2='" & ( padX + plotW * 0.50 ) & "' y2='" & ( svgH - padY ) & "' stroke='#2D1B46' stroke-width='1' stroke-dasharray='3,4'/>
+			            <line x1='" & ( padX + plotW * 0.75 ) & "' y1='" & padY & "' x2='" & ( padX + plotW * 0.75 ) & "' y2='" & ( svgH - padY ) & "' stroke='#2D1B46' stroke-width='1' stroke-dasharray='3,4'/>
+			
+			            " & pontosSVG & "
+			
+			            <!-- COORDENADAS DISCRETAS -->
+			            <text x='" & padX & "' y='" & ( svgH - 8 ) & "' fill='#9D84B7' font-size='9'>Lng " & FORMAT ( minLng, "0.00" ) & "</text>
+			            <text x='" & ( svgW - padX ) & "' y='" & ( svgH - 8 ) & "' fill='#9D84B7' font-size='9' text-anchor='end'>Lng " & FORMAT ( maxLng, "0.00" ) & " • Lago Michigan →</text>
+			        </svg>
+			    </div>
+			</div>
+			"
+		lineageTag: 13988569-a343-4f57-80c3-a9c8b7da7b76
+
+	measure HTML_Frota_03_Top_Estacoes_Neon =
+			
+			VAR tBase =
+			    FILTER (
+			        SUMMARIZE (
+			            gold_top_stations_geo,
+			            gold_top_stations_geo[start_station_name],
+			            "Vol", SUM ( gold_top_stations_geo[total_departures] )
+			        ),
+			        NOT ISBLANK ( gold_top_stations_geo[start_station_name] ) && [Vol] > 0
+			    )
+			VAR tTop6 = TOPN ( 6, tBase, [Vol], DESC )
+			VAR maxVol = MAXX ( tTop6, [Vol] )
+			VAR maxSafe = IF ( ISBLANK ( maxVol ) || maxVol = 0, 1, maxVol )
+			
+			VAR linhasHTML =
+			    CONCATENATEX (
+			        tTop6,
+			        VAR pctW = DIVIDE ( [Vol], maxSafe ) * 100
+			        VAR nomeCurto =
+			            IF (
+			                LEN ( [start_station_name] ) > 28,
+			                LEFT ( [start_station_name], 26 ) & "...",
+			                [start_station_name]
+			            )
+			        VAR volTxt = FORMAT ( [Vol], "#,0" )
+			        RETURN
+			            "<div style='display:flex;flex-direction:column;gap:3px;'>" &
+			                "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;'>" &
+			                    "<span style='color:#F3E8FF;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" & nomeCurto & "</span>" &
+			                    "<span style='color:#FFE866;font-weight:800;flex-shrink:0;white-space:nowrap;'>" & volTxt & "</span>" &
+			                "</div>" &
+			                "<div style='width:100%;height:7px;background:#241738;border-radius:999px;overflow:hidden;'>" &
+			                    "<div style='width:" & FORMAT ( pctW, "0.0", "en-US" ) & "%;height:100%;border-radius:999px;background:linear-gradient(90deg,#FF2E93 0%,#FF6B00 65%,#FFD600 100%);'></div>" &
+			                "</div>" &
+			            "</div>",
+			        "",
+			        [Vol], DESC
+			    )
+			
+			VAR css = "<style>html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:transparent!important;font-family:'Segoe UI',sans-serif;}</style>"
+			VAR boxOpen = "<div style='background:#161024;border:1px solid #35214D;border-radius:10px;padding:10px 14px;width:100%;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;'>"
+			VAR header = "<div style='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;margin-bottom:4px;'><div style='font-size:13px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>Top 6 Estações por Volume de Partidas</div><span style='font-size:11px;font-weight:700;color:#FFC085;white-space:nowrap;'>Partidas</span></div>"
+			VAR bodyOpen = "<div style='flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:4px;'>"
+			
+			RETURN
+			    css & boxOpen & header & bodyOpen & linhasHTML & "</div></div>"
+		lineageTag: 368cd027-bfd1-41e3-9081-2bc5f5fe184b
+
+	column start_station_id
+		dataType: string
+		lineageTag: add57ab4-7d73-4d5f-ad41-b5987b1f4953
+		summarizeBy: none
+		sourceColumn: start_station_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_station_name
+		dataType: string
+		lineageTag: 8c373d23-7df6-42d5-89da-60f69f58c404
+		summarizeBy: none
+		sourceColumn: start_station_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_casual
+		dataType: string
+		lineageTag: e3ddf0d6-0b80-441d-916b-a6c4c5d18a9b
+		summarizeBy: none
+		sourceColumn: member_casual
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_departures
+		dataType: int64
+		formatString: 0
+		lineageTag: 96108ec1-139b-49bd-8fc0-14ef5e5401ad
+		summarizeBy: sum
+		sourceColumn: total_departures
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_duration_min
+		dataType: double
+		lineageTag: f995292a-085d-4a0d-9bf0-bdf728a7bc49
+		summarizeBy: sum
+		sourceColumn: avg_duration_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column station_lat
+		dataType: double
+		lineageTag: 9d4166c4-1a99-47d9-b84a-ea3a70daf17d
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: station_lat
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column station_lng
+		dataType: double
+		lineageTag: d8eaeb1d-0b75-46ac-abbc-d808436c3649
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: station_lng
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition gold_top_stations_geo = m
+		mode: import
+		source =
+				let
+				  Origem = DatabricksMultiCloud.Catalogs("dbc-63ce2688-1ea4.cloud.databricks.com", "/sql/1.0/warehouses/157b27a36afc2769", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navegação 1" = Origem{[Name = "case_study_1", Kind = "Database"]}[Data],
+				  #"Navegação 2" = #"Navegação 1"{[Name = "03_gold", Kind = "Schema"]}[Data],
+				  #"Navegação 3" = #"Navegação 2"{[Name = "gold_top_stations_geo", Kind = "View"]}[Data]
+				in
+				  #"Navegação 3"
+
+	annotation PBI_ResultType = Table
+

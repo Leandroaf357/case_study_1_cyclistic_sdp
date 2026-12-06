@@ -1,0 +1,291 @@
+table gold_bike_type_performance
+	lineageTag: c2ca890f-6cca-404e-a8ce-5a7d003ca50f
+
+	measure 'Viagens (Tipo Bike)' = SUM('gold_bike_type_performance'[total_rides])
+		formatString: #,0
+		displayFolder: 04. Tipo de Bicicleta
+		lineageTag: 797a266c-cf8e-4b6a-a2a2-dcb01c764ffb
+
+	measure HTML_Topo_Frota =
+			
+			VAR vAno =
+			    IF (
+			        ISFILTERED ( dAno[start_year] ),
+			        CONCATENATEX ( VALUES ( dAno[start_year] ), dAno[start_year], ", " ),
+			        "Todos os Anos (37 Meses)"
+			    )
+			VAR vPerfil =
+			    IF (
+			        ISFILTERED ( dPerfil[Perfil] ),
+			        CONCATENATEX ( VALUES ( dPerfil[Perfil] ), dPerfil[Perfil], ", " ),
+			        "Member & Casual"
+			    )
+			VAR vTotal    = SUM ( gold_bike_type_performance[total_rides] )
+			VAR vClassic  = CALCULATE ( SUM ( gold_bike_type_performance[total_rides] ), gold_bike_type_performance[rideable_type] = "classic_bike" )
+			VAR vElectric = CALCULATE ( SUM ( gold_bike_type_performance[total_rides] ), gold_bike_type_performance[rideable_type] = "electric_bike" )
+			VAR vDocked   = CALCULATE ( SUM ( gold_bike_type_performance[total_rides] ), gold_bike_type_performance[rideable_type] = "docked_bike" )
+			
+			VAR pClassic  = FORMAT ( DIVIDE ( vClassic, vTotal, 0 ), "0.0%" )
+			VAR pElectric = FORMAT ( DIVIDE ( vElectric, vTotal, 0 ), "0.0%" )
+			VAR pDocked   = FORMAT ( DIVIDE ( vDocked, vTotal, 0 ), "0.0%" )
+			VAR tTotal    = FORMAT ( vTotal, "#,0" )
+			
+			RETURN
+			"
+			<style>
+			    html, body {
+			        margin: 0 !important;
+			        padding: 0 !important;
+			        overflow: hidden !important;
+			        background: transparent !important;
+			        font-family: 'Segoe UI', sans-serif;
+			    }
+			</style>
+			
+			<div style='display: flex; flex-direction: column; gap: 8px; width: 100%; overflow: hidden; box-sizing: border-box;'>
+			
+			    <!-- BANNER NEON -->
+			    <div style='
+			        background: linear-gradient(135deg, #1E112A 0%, #100918 100%);
+			        border: 1px solid #3B1D5A;
+			        border-left: 5px solid #FF2E93;
+			        border-radius: 10px;
+			        padding: 9px 16px;
+			        display: flex;
+			        align-items: center;
+			        justify-content: space-between;
+			        gap: 12px;
+			        box-shadow: 0 0 14px rgba(255, 46, 147, 0.14);
+			        box-sizing: border-box;
+			    '>
+			        <div style='min-width: 0;'>
+			            <div style='font-size: 18px; font-weight: 800; letter-spacing: 0.3px; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'>
+			                CYCLISTIC BIKE-SHARE <span style='color: #FF2E93;'>|</span> Frota &amp; Geografia
+			            </div>
+			            <div style='font-size: 12px; color: #E2C6F7; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'>
+			                Mix de Bicicletas e Distribuição Geográfica das Estações • Camada Gold
+			            </div>
+			        </div>
+			        <div style='display: flex; gap: 8px; align-items: center; flex-shrink: 0; white-space: nowrap;'>
+			            <span style='background: rgba(255, 46, 147, 0.18); border: 1px solid rgba(255, 46, 147, 0.6); color: #FF99C8; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;'>
+			                " & vAno & "
+			            </span>
+			            <span style='background: rgba(255, 107, 0, 0.18); border: 1px solid rgba(255, 107, 0, 0.6); color: #FFC085; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;'>
+			                " & vPerfil & "
+			            </span>
+			        </div>
+			    </div>
+			
+			    <!-- 4 CARTÕES KPI NEON (SINCRONIZADOS COM O DONUT) -->
+			    <div style='display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; overflow: hidden; box-sizing: border-box;'>
+			
+			        <div style='background: #161024; border: 1px solid #35214D; border-top: 3px solid #C026D3; border-radius: 10px; padding: 8px 12px; overflow: hidden;'>
+			            <div style='font-size: 11px; color: #E2C6F7; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap;'>TOTAL DE VIAGENS</div>
+			            <div style='font-size: 22px; font-weight: 800; color: #FFFFFF; margin-top: 4px; line-height: 1.15; white-space: nowrap;'>" & tTotal & "</div>
+			        </div>
+			
+			        <div style='background: #161024; border: 1px solid #35214D; border-top: 3px solid #FF2E93; border-radius: 10px; padding: 8px 12px; overflow: hidden;'>
+			            <div style='font-size: 11px; color: #E2C6F7; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap;'>% CLASSIC BIKE</div>
+			            <div style='font-size: 22px; font-weight: 800; color: #FF99C8; margin-top: 4px; line-height: 1.15; white-space: nowrap;'>" & pClassic & "</div>
+			        </div>
+			
+			        <div style='background: #161024; border: 1px solid #35214D; border-top: 3px solid #FF6B00; border-radius: 10px; padding: 8px 12px; overflow: hidden;'>
+			            <div style='font-size: 11px; color: #E2C6F7; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap;'>% ELECTRIC BIKE</div>
+			            <div style='font-size: 22px; font-weight: 800; color: #FF9E57; margin-top: 4px; line-height: 1.15; white-space: nowrap;'>" & pElectric & "</div>
+			        </div>
+			
+			        <div style='background: #161024; border: 1px solid #35214D; border-top: 3px solid #FFD600; border-radius: 10px; padding: 8px 12px; overflow: hidden;'>
+			            <div style='font-size: 11px; color: #E2C6F7; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap;'>% DOCKED BIKE</div>
+			            <div style='font-size: 22px; font-weight: 800; color: #FFE866; margin-top: 4px; line-height: 1.15; white-space: nowrap;'>" & pDocked & "</div>
+			        </div>
+			
+			    </div>
+			</div>
+			"
+		lineageTag: e7178e69-626e-419e-9f78-4711715ed56d
+
+	measure HTML_Frota_01_Donut_Tipo_Bike =
+			
+			VAR vTotal    = SUM ( gold_bike_type_performance[total_rides] )
+			VAR vClassic  = COALESCE ( CALCULATE ( SUM ( gold_bike_type_performance[total_rides] ), gold_bike_type_performance[rideable_type] = "classic_bike" ), 0 )
+			VAR vElectric = COALESCE ( CALCULATE ( SUM ( gold_bike_type_performance[total_rides] ), gold_bike_type_performance[rideable_type] = "electric_bike" ), 0 )
+			VAR vDocked   = COALESCE ( CALCULATE ( SUM ( gold_bike_type_performance[total_rides] ), gold_bike_type_performance[rideable_type] = "docked_bike" ), 0 )
+			
+			VAR pClassic  = DIVIDE ( vClassic, vTotal, 0 )
+			VAR pElectric = DIVIDE ( vElectric, vTotal, 0 )
+			VAR pDocked   = DIVIDE ( vDocked, vTotal, 0 )
+			
+			VAR r      = 56
+			VAR circ   = 2 * PI () * r
+			VAR lenC   = pClassic * circ
+			VAR lenE   = pElectric * circ
+			VAR lenD   = pDocked * circ
+			VAR offE   = -lenC
+			VAR offD   = -( lenC + lenE )
+			
+			VAR txtTotal = IF ( vTotal >= 1000000, FORMAT ( vTotal / 1000000, "0.0" ) & "M", FORMAT ( vTotal, "#,0" ) )
+			
+			RETURN
+			"
+			<style>
+			    html, body {
+			        margin: 0 !important;
+			        padding: 0 !important;
+			        width: 100% !important;
+			        height: 100% !important;
+			        overflow: hidden !important;
+			        background: transparent !important;
+			        font-family: 'Segoe UI', sans-serif;
+			    }
+			</style>
+			
+			<div style='
+			    background: #161024;
+			    border: 1px solid #35214D;
+			    border-radius: 10px;
+			    padding: 12px 16px;
+			    width: 100%;
+			    height: 100vh;
+			    box-sizing: border-box;
+			    display: flex;
+			    flex-direction: column;
+			    justify-content: space-between;
+			'>
+			    <div style='display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;'>
+			        <div style='font-size: 13px; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'>
+			            Distribuição da Frota por Tipo de Bicicleta
+			        </div>
+			        <span style='font-size: 11px; font-weight: 700; color: #FF99C8; white-space: nowrap;'>Mix (%)</span>
+			    </div>
+			
+			    <div style='flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-around; gap: 16px;'>
+			        <!-- DONUT SVG -->
+			        <svg viewBox='0 0 150 150' style='height: 100%; max-height: 170px; width: auto; display: block;'>
+			            <defs>
+			                <filter id='neonGlow' x='-20%' y='-20%' width='140%' height='140%'>
+			                    <feGaussianBlur stdDeviation='2.5' result='blur'/>
+			                    <feMerge>
+			                        <feMergeNode in='blur'/>
+			                        <feMergeNode in='SourceGraphic'/>
+			                    </feMerge>
+			                </filter>
+			            </defs>
+			            <circle cx='75' cy='75' r='" & r & "' fill='none' stroke='#26193B' stroke-width='18'/>
+			            <circle cx='75' cy='75' r='" & r & "' fill='none' stroke='#FF2E93' stroke-width='18' filter='url(#neonGlow)'
+			                stroke-dasharray='" & FORMAT ( lenC, "0.0", "en-US" ) & " " & FORMAT ( circ, "0.0", "en-US" ) & "'
+			                stroke-dashoffset='0' transform='rotate(-90 75 75)'/>
+			            <circle cx='75' cy='75' r='" & r & "' fill='none' stroke='#FF6B00' stroke-width='18' filter='url(#neonGlow)'
+			                stroke-dasharray='" & FORMAT ( lenE, "0.0", "en-US" ) & " " & FORMAT ( circ, "0.0", "en-US" ) & "'
+			                stroke-dashoffset='" & FORMAT ( offE, "0.0", "en-US" ) & "' transform='rotate(-90 75 75)'/>
+			            <circle cx='75' cy='75' r='" & r & "' fill='none' stroke='#FFD600' stroke-width='18' filter='url(#neonGlow)'
+			                stroke-dasharray='" & FORMAT ( lenD, "0.0", "en-US" ) & " " & FORMAT ( circ, "0.0", "en-US" ) & "'
+			                stroke-dashoffset='" & FORMAT ( offD, "0.0", "en-US" ) & "' transform='rotate(-90 75 75)'/>
+			
+			            <text x='75' y='72' text-anchor='middle' fill='#FFFFFF' font-size='18' font-weight='800'>" & txtTotal & "</text>
+			            <text x='75' y='88' text-anchor='middle' fill='#C4B5FD' font-size='10' font-weight='600'>VIAGENS</text>
+			        </svg>
+			
+			        <!-- LEGENDA NEON -->
+			        <div style='display: flex; flex-direction: column; gap: 10px; min-width: 145px;'>
+			            <div style='display: flex; align-items: center; justify-content: space-between; gap: 10px;'>
+			                <span style='font-size: 12px; font-weight: 700; color: #FF99C8; white-space: nowrap;'>● Classic Bike</span>
+			                <span style='font-size: 13px; font-weight: 800; color: #FFFFFF; white-space: nowrap;'>" & FORMAT ( pClassic, "0.0%" ) & "</span>
+			            </div>
+			            <div style='display: flex; align-items: center; justify-content: space-between; gap: 10px;'>
+			                <span style='font-size: 12px; font-weight: 700; color: #FFC085; white-space: nowrap;'>● Electric Bike</span>
+			                <span style='font-size: 13px; font-weight: 800; color: #FFFFFF; white-space: nowrap;'>" & FORMAT ( pElectric, "0.0%" ) & "</span>
+			            </div>
+			            <div style='display: flex; align-items: center; justify-content: space-between; gap: 10px;'>
+			                <span style='font-size: 12px; font-weight: 700; color: #FFE866; white-space: nowrap;'>● Docked Bike</span>
+			                <span style='font-size: 13px; font-weight: 800; color: #FFFFFF; white-space: nowrap;'>" & FORMAT ( pDocked, "0.0%" ) & "</span>
+			            </div>
+			        </div>
+			    </div>
+			</div>
+			"
+		lineageTag: 1e56678b-7cbd-4a39-a87b-1d16ed55be0e
+
+	column year_month
+		dataType: string
+		lineageTag: 31a42b1c-051e-4610-b1b6-97943efad135
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 46d7137f-acc4-4c1e-808d-e7c1922a1aec
+		summarizeBy: none
+		sourceColumn: start_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_month
+		dataType: int64
+		formatString: 0
+		lineageTag: a929b4fd-2c1c-4314-8353-fbb10cde2173
+		summarizeBy: none
+		sourceColumn: start_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column rideable_type
+		dataType: string
+		lineageTag: 37ae4c16-34d5-4a0a-a8d6-25bcca00a15d
+		summarizeBy: none
+		sourceColumn: rideable_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_casual
+		dataType: string
+		lineageTag: b1554089-6fda-4395-a7a6-305f0ff166f9
+		summarizeBy: none
+		sourceColumn: member_casual
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_rides
+		dataType: int64
+		formatString: 0
+		lineageTag: e1c50f1d-fc74-4009-aeb9-0655cf2ecec9
+		summarizeBy: sum
+		sourceColumn: total_rides
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_duration_min
+		dataType: double
+		lineageTag: 6ed937d2-30ae-4927-9b24-f30bb4713c55
+		summarizeBy: sum
+		sourceColumn: avg_duration_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_distance_km
+		dataType: double
+		lineageTag: efd062fb-1b75-4983-bbd3-aeb28ad03e26
+		summarizeBy: sum
+		sourceColumn: avg_distance_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition gold_bike_type_performance = m
+		mode: import
+		source =
+				let
+				  Origem = DatabricksMultiCloud.Catalogs("dbc-63ce2688-1ea4.cloud.databricks.com", "/sql/1.0/warehouses/157b27a36afc2769", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navegação 1" = Origem{[Name = "case_study_1", Kind = "Database"]}[Data],
+				  #"Navegação 2" = #"Navegação 1"{[Name = "03_gold", Kind = "Schema"]}[Data],
+				  #"Navegação 3" = #"Navegação 2"{[Name = "gold_bike_type_performance", Kind = "View"]}[Data]
+				in
+				  #"Navegação 3"
+
+	annotation PBI_ResultType = Table
+

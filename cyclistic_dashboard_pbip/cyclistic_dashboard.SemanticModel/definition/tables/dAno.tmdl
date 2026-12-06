@@ -1,0 +1,19 @@
+table dAno
+	lineageTag: 5e9546ee-1aa5-4fb0-8c01-e86bde331042
+
+	column start_year
+		lineageTag: 96a3b365-01fc-4841-93a0-e418e0fe8358
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [start_year]
+
+	partition dAno = calculated
+		mode: import
+		source =
+				DISTINCT(
+				    SELECTCOLUMNS(
+				        CALENDAR(MIN('gold_daily_kpis'[started_date]), MAX('gold_daily_kpis'[started_date])),
+				        "start_year", YEAR([Date])
+				    )
+				)
+

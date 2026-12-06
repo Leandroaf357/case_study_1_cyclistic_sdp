@@ -1,0 +1,41 @@
+relationship db8dd227-5a49-4677-b867-94c7c24fa1c3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: gold_daily_kpis.started_date
+	toColumn: LocalDateTable_09b65e31-7498-4fa6-8167-274d89535ed5.Date
+
+relationship rel_dAnoMes_dAno_start_year
+	fromColumn: dAnoMes.start_year
+	toColumn: dAno.start_year
+
+relationship rel_dCalendario_dAnoMes_year_month
+	fromColumn: dCalendario.year_month
+	toColumn: dAnoMes.year_month
+
+relationship rel_gold_daily_kpis_dCalendario_started_date
+	fromColumn: gold_daily_kpis.started_date
+	toColumn: dCalendario.Date
+
+relationship rel_gold_bike_type_performance_dAnoMes_year_month
+	fromColumn: gold_bike_type_performance.year_month
+	toColumn: dAnoMes.year_month
+
+relationship rel_gold_hourly_weekday_pattern_dAno_start_year
+	fromColumn: gold_hourly_weekday_pattern.start_year
+	toColumn: dAno.start_year
+
+relationship rel_gold_daily_kpis_dPerfil_member_casual
+	fromColumn: gold_daily_kpis.member_casual
+	toColumn: dPerfil.member_casual
+
+relationship rel_gold_bike_type_performance_dPerfil_member_casual
+	fromColumn: gold_bike_type_performance.member_casual
+	toColumn: dPerfil.member_casual
+
+relationship rel_gold_hourly_weekday_pattern_dPerfil_member_casual
+	fromColumn: gold_hourly_weekday_pattern.member_casual
+	toColumn: dPerfil.member_casual
+
+relationship rel_gold_top_stations_geo_dPerfil_member_casual
+	fromColumn: gold_top_stations_geo.member_casual
+	toColumn: dPerfil.member_casual
+

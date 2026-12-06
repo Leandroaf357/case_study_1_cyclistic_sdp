@@ -1,0 +1,28 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["gold_bike_type_performance","gold_daily_kpis","gold_hourly_weekday_pattern","gold_top_stations_geo"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table gold_bike_type_performance
+ref table gold_daily_kpis
+ref table DateTableTemplate_8f47a6df-a4ed-442e-8ad2-3316f29f9eb2
+ref table LocalDateTable_09b65e31-7498-4fa6-8167-274d89535ed5
+ref table gold_hourly_weekday_pattern
+ref table gold_top_stations_geo
+ref table dPerfil
+ref table dAno
+ref table dAnoMes
+ref table dCalendario
+
+ref cultureInfo pt-BR
+

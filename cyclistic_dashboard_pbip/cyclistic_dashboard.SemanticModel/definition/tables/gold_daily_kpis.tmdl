@@ -1,0 +1,1026 @@
+table gold_daily_kpis
+	lineageTag: 9b27c6cd-d582-4819-8ccb-2a451398f240
+
+	measure 'Total Viagens' = SUM('gold_daily_kpis'[total_rides])
+		formatString: #,0
+		displayFolder: 01. Volume
+		lineageTag: d0c40328-1107-432d-8638-2d9c9d1efcad
+
+	measure 'Viagens Member' = CALCULATE([Total Viagens], 'dPerfil'[member_casual] = "member")
+		formatString: #,0
+		displayFolder: 01. Volume
+		lineageTag: bcf6b766-fe57-4929-9ab8-ea7baf9fb874
+
+	measure 'Viagens Casual' = CALCULATE([Total Viagens], 'dPerfil'[member_casual] = "casual")
+		formatString: #,0
+		displayFolder: 01. Volume
+		lineageTag: 13fd684e-d38f-4c76-9037-bdfedf15b815
+
+	measure '% Member' = DIVIDE([Viagens Member], [Total Viagens])
+		formatString: 0.0%
+		displayFolder: 01. Volume
+		lineageTag: 6834eb56-8739-4497-9ddb-01549377c1e1
+
+	measure '% Casual' = DIVIDE([Viagens Casual], [Total Viagens])
+		formatString: 0.0%
+		displayFolder: 01. Volume
+		lineageTag: 2c9a8920-118a-422e-a661-cf8738bafe6b
+
+	measure 'Duração Média (min)' = DIVIDE(SUMX('gold_daily_kpis', 'gold_daily_kpis'[avg_duration_min] * 'gold_daily_kpis'[total_rides]), [Total Viagens])
+		formatString: 0.00
+		displayFolder: 02. Comportamento
+		lineageTag: 251e8a3f-b513-459e-9621-6906ddc6f8f5
+
+	measure 'Distância Média (km)' = DIVIDE(SUMX('gold_daily_kpis', 'gold_daily_kpis'[avg_distance_km] * 'gold_daily_kpis'[total_rides]), [Total Viagens])
+		formatString: 0.000
+		displayFolder: 02. Comportamento
+		lineageTag: b8f8c5a1-7f4b-43a9-9935-575f4181444c
+
+	measure 'Viagens Ida e Volta' = SUM('gold_daily_kpis'[round_trips_count])
+		formatString: #,0
+		displayFolder: 02. Comportamento
+		lineageTag: eac46fbe-7750-4dd5-b5a4-22b171a9e9f3
+
+	measure '% Ida e Volta' = DIVIDE([Viagens Ida e Volta], [Total Viagens])
+		formatString: 0.0%
+		displayFolder: 02. Comportamento
+		lineageTag: 32e3e396-cd41-4b4d-9374-d5a565fc2aa1
+
+	measure 'Viagens Curtas (<60s)' = SUM('gold_daily_kpis'[short_rides_count])
+		formatString: #,0
+		displayFolder: 02. Comportamento
+		lineageTag: 7dcc2bb5-287c-455c-834d-4207d6620d8b
+
+	measure '% Viagens Curtas' = DIVIDE([Viagens Curtas (<60s)], [Total Viagens])
+		formatString: 0.0%
+		displayFolder: 02. Comportamento
+		lineageTag: 58c0b8bb-04e6-428e-adf6-baf995aa2b36
+
+	measure HTML_Topo_Executivo = ```
+			
+			VAR vAno =
+			    IF (
+			        ISFILTERED ( dAno[start_year] ),
+			        CONCATENATEX ( VALUES ( dAno[start_year] ), dAno[start_year], ", " ),
+			        "Todos os Anos (37 Meses)"
+			    )
+			VAR vPerfil =
+			    IF (
+			        ISFILTERED ( dPerfil[Perfil] ),
+			        CONCATENATEX ( VALUES ( dPerfil[Perfil] ), dPerfil[Perfil], ", " ),
+			        "Member & Casual"
+			    )
+			VAR mTotalViagens = FORMAT ( [Total Viagens], "#,0" )
+			VAR mPctMember    = FORMAT ( [% Member], "0.0%" )
+			VAR mDuracaoMedia = FORMAT ( [Duração Média (min)], "0.0" ) & " min"
+			VAR mDistMedia    = FORMAT ( [Distância Média (km)], "0.00" ) & " km"
+			VAR mPctIdaVolta  = FORMAT ( [% Ida e Volta], "0.0%" )
+			VAR pctBarra      = MIN ( MAX ( [% Member] * 100, 0 ), 100 )
+			RETURN
+			"
+			<style>
+			    html, body {
+			        margin: 0 !important;
+			        padding: 0 !important;
+			        overflow: hidden !important;
+			        background: transparent !important;
+			        font-family: 'Segoe UI', sans-serif;
+			    }
+			</style>
+			
+			<div style='display: flex; flex-direction: column; gap: 10px; width: 100%; overflow: hidden; box-sizing: border-box;'>
+			
+			    <!-- BANNER SUPERIOR -->
+			    <div style='
+			        background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+			        border: 1px solid #334155;
+			        border-left: 5px solid #06B6D4;
+			        border-radius: 10px;
+			        padding: 12px 18px;
+			        display: flex;
+			        align-items: center;
+			        justify-content: space-between;
+			        box-sizing: border-box;
+			    '>
+			        <div>
+			            <div style='font-size: 20px; font-weight: 800; letter-spacing: 0.4px; color: #FFFFFF;'>
+			                CYCLISTIC BIKE-SHARE <span style='color: #06B6D4;'>|</span> Visão Executiva
+			            </div>
+			            <div style='font-size: 13px; color: #CBD5E1; margin-top: 3px;'>
+			                Análise Operacional de Mobilidade Urbana • Camada Gold
+			            </div>
+			        </div>
+			        <div style='display: flex; gap: 10px; align-items: center;'>
+			            <span style='background: rgba(6, 182, 212, 0.16); border: 1px solid rgba(6, 182, 212, 0.5); color: #A5F3FC; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;'>
+			                " & vAno & "
+			            </span>
+			            <span style='background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.5); color: #FDE68A; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;'>
+			                " & vPerfil & "
+			            </span>
+			        </div>
+			    </div>
+			
+			    <!-- 5 CARTÕES KPI -->
+			    <div style='display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; width: 100%; overflow: hidden; box-sizing: border-box;'>
+			        
+			        <div style='background: #1E293B; border: 1px solid #334155; border-top: 4px solid #06B6D4; border-radius: 10px; padding: 10px 14px; overflow: hidden;'>
+			            <div style='font-size: 12px; color: #CBD5E1; font-weight: 700; letter-spacing: 0.6px;'>TOTAL DE VIAGENS</div>
+			            <div style='font-size: 25px; font-weight: 800; color: #FFFFFF; margin-top: 5px; line-height: 1.15;'>" & mTotalViagens & "</div>
+			        </div>
+			
+			        <div style='background: #1E293B; border: 1px solid #334155; border-top: 4px solid #06B6D4; border-radius: 10px; padding: 10px 14px; overflow: hidden;'>
+			            <div style='font-size: 12px; color: #CBD5E1; font-weight: 700; letter-spacing: 0.6px;'>% MEMBER</div>
+			            <div style='font-size: 25px; font-weight: 800; color: #67E8F9; margin-top: 5px; line-height: 1.15;'>" & mPctMember & "</div>
+			            <div style='background: #0F172A; height: 6px; border-radius: 999px; overflow: hidden; margin-top: 6px;'>
+			                <div style='width: " & FORMAT ( pctBarra, "0" ) & "%; background: #06B6D4; height: 100%;'></div>
+			            </div>
+			        </div>
+			
+			        <div style='background: #1E293B; border: 1px solid #334155; border-top: 4px solid #F59E0B; border-radius: 10px; padding: 10px 14px; overflow: hidden;'>
+			            <div style='font-size: 12px; color: #CBD5E1; font-weight: 700; letter-spacing: 0.6px;'>DURAÇÃO MÉDIA</div>
+			            <div style='font-size: 25px; font-weight: 800; color: #FFFFFF; margin-top: 5px; line-height: 1.15;'>" & mDuracaoMedia & "</div>
+			        </div>
+			
+			        <div style='background: #1E293B; border: 1px solid #334155; border-top: 4px solid #10B981; border-radius: 10px; padding: 10px 14px; overflow: hidden;'>
+			            <div style='font-size: 12px; color: #CBD5E1; font-weight: 700; letter-spacing: 0.6px;'>DISTÂNCIA MÉDIA</div>
+			            <div style='font-size: 25px; font-weight: 800; color: #FFFFFF; margin-top: 5px; line-height: 1.15;'>" & mDistMedia & "</div>
+			        </div>
+			
+			        <div style='background: #1E293B; border: 1px solid #334155; border-top: 4px solid #8B5CF6; border-radius: 10px; padding: 10px 14px; overflow: hidden;'>
+			            <div style='font-size: 12px; color: #CBD5E1; font-weight: 700; letter-spacing: 0.6px;'>% IDA E VOLTA</div>
+			            <div style='font-size: 25px; font-weight: 800; color: #FFFFFF; margin-top: 5px; line-height: 1.15;'>" & mPctIdaVolta & "</div>
+			        </div>
+			
+			    </div>
+			</div>
+			"
+			```
+		lineageTag: aa9e5e5e-9314-4a75-b3d6-a8483914127c
+
+	measure HTML_Cards_KPI =
+			
+			VAR mTotalViagens = FORMAT ( [Total Viagens], "#,0" )
+			VAR mPctMember    = FORMAT ( [% Member], "0.0%" )
+			VAR mDuracaoMedia = FORMAT ( [Duração Média (min)], "0.0" ) & " min"
+			VAR mDistMedia    = FORMAT ( [Distância Média (km)], "0.00" ) & " km"
+			VAR mPctIdaVolta  = FORMAT ( [% Ida e Volta], "0.0%" )
+			VAR pctBarra      = MIN ( MAX ( [% Member] * 100, 0 ), 100 )
+			RETURN
+			"
+			<div style='
+			    font-family: Segoe UI, sans-serif;
+			    display: grid;
+			    grid-template-columns: repeat(5, 1fr);
+			    gap: 12px;
+			    width: 100%;
+			    overflow: hidden;
+			    box-sizing: border-box;
+			'>
+			    <div style='background: #1E293B; border: 1px solid #334155; border-top: 4px solid #06B6D4; border-radius: 10px; padding: 10px 14px; overflow: hidden;'>
+			        <div style='font-size: 12px; color: #CBD5E1; font-weight: 700; letter-spacing: 0.6px;'>TOTAL DE VIAGENS</div>
+			        <div style='font-size: 25px; font-weight: 800; color: #FFFFFF; margin-top: 5px; line-height: 1.15;'>" & mTotalViagens & "</div>
+			    </div>
+			
+			    <div style='background: #1E293B; border: 1px solid #334155; border-top: 4px solid #06B6D4; border-radius: 10px; padding: 10px 14px; overflow: hidden;'>
+			        <div style='font-size: 12px; color: #CBD5E1; font-weight: 700; letter-spacing: 0.6px;'>% MEMBER</div>
+			        <div style='font-size: 25px; font-weight: 800; color: #67E8F9; margin-top: 5px; line-height: 1.15;'>" & mPctMember & "</div>
+			        <div style='background: #0F172A; height: 6px; border-radius: 999px; overflow: hidden; margin-top: 6px;'>
+			            <div style='width: " & FORMAT ( pctBarra, "0" ) & "%; background: #06B6D4; height: 100%;'></div>
+			        </div>
+			    </div>
+			
+			    <div style='background: #1E293B; border: 1px solid #334155; border-top: 4px solid #F59E0B; border-radius: 10px; padding: 10px 14px; overflow: hidden;'>
+			        <div style='font-size: 12px; color: #CBD5E1; font-weight: 700; letter-spacing: 0.6px;'>DURAÇÃO MÉDIA</div>
+			        <div style='font-size: 25px; font-weight: 800; color: #FFFFFF; margin-top: 5px; line-height: 1.15;'>" & mDuracaoMedia & "</div>
+			    </div>
+			
+			    <div style='background: #1E293B; border: 1px solid #334155; border-top: 4px solid #10B981; border-radius: 10px; padding: 10px 14px; overflow: hidden;'>
+			        <div style='font-size: 12px; color: #CBD5E1; font-weight: 700; letter-spacing: 0.6px;'>DISTÂNCIA MÉDIA</div>
+			        <div style='font-size: 25px; font-weight: 800; color: #FFFFFF; margin-top: 5px; line-height: 1.15;'>" & mDistMedia & "</div>
+			    </div>
+			
+			    <div style='background: #1E293B; border: 1px solid #334155; border-top: 4px solid #8B5CF6; border-radius: 10px; padding: 10px 14px; overflow: hidden;'>
+			        <div style='font-size: 12px; color: #CBD5E1; font-weight: 700; letter-spacing: 0.6px;'>% IDA E VOLTA</div>
+			        <div style='font-size: 25px; font-weight: 800; color: #FFFFFF; margin-top: 5px; line-height: 1.15;'>" & mPctIdaVolta & "</div>
+			    </div>
+			</div>
+			"
+		lineageTag: 98d8e4e0-9bd2-4d68-b2f7-869ef2a0cdea
+
+	measure HTML_Grafico_01_Evolucao_Mensal =
+			
+			VAR tBase =
+			    SUMMARIZE (
+			        dAnoMes,
+			        dAnoMes[AnoMesNum],
+			        dAnoMes[MesAbrev],
+			        "MemberRides",
+			            CALCULATE (
+			                [Total Viagens],
+			                dPerfil[Perfil] = "member" || dPerfil[Perfil] = "Member" || dPerfil[Perfil] = "Membro Anual"
+			            ),
+			        "CasualRides",
+			            CALCULATE (
+			                [Total Viagens],
+			                dPerfil[Perfil] = "casual" || dPerfil[Perfil] = "Casual" || dPerfil[Perfil] = "Ciclista Casual"
+			            )
+			    )
+			VAR tOrdenada =
+			    ADDCOLUMNS (
+			        tBase,
+			        "Idx", RANKX ( tBase, [AnoMesNum], , ASC, DENSE )
+			    )
+			VAR nPontos = COUNTROWS ( tOrdenada )
+			VAR maxVal  = MAX ( MAXX ( tOrdenada, [MemberRides] ), MAXX ( tOrdenada, [CasualRides] ) )
+			VAR maxSafe = IF ( ISBLANK ( maxVal ) || maxVal = 0, 1, maxVal * 1.12 )
+			
+			-- Dimensões internas do SVG (viewBox 600 x 195)
+			VAR svgW  = 600
+			VAR svgH  = 195
+			VAR padL  = 48
+			VAR padR  = 26
+			VAR padT  = 14
+			VAR padB  = 28
+			VAR plotW = svgW - padL - padR
+			VAR plotH = svgH - padT - padB
+			
+			VAR ptsMember =
+			    CONCATENATEX (
+			        tOrdenada,
+			        VAR xPos = padL + DIVIDE ( [Idx] - 1, MAX ( nPontos - 1, 1 ) ) * plotW
+			        VAR yPos = padT + plotH - DIVIDE ( COALESCE ( [MemberRides], 0 ), maxSafe ) * plotH
+			        RETURN FORMAT ( xPos, "0.0", "en-US" ) & "," & FORMAT ( yPos, "0.0", "en-US" ),
+			        " ",
+			        [AnoMesNum], ASC
+			    )
+			
+			VAR ptsCasual =
+			    CONCATENATEX (
+			        tOrdenada,
+			        VAR xPos = padL + DIVIDE ( [Idx] - 1, MAX ( nPontos - 1, 1 ) ) * plotW
+			        VAR yPos = padT + plotH - DIVIDE ( COALESCE ( [CasualRides], 0 ), maxSafe ) * plotH
+			        RETURN FORMAT ( xPos, "0.0", "en-US" ) & "," & FORMAT ( yPos, "0.0", "en-US" ),
+			        " ",
+			        [AnoMesNum], ASC
+			    )
+			
+			VAR labelsX =
+			    CONCATENATEX (
+			        tOrdenada,
+			        VAR xPos = padL + DIVIDE ( [Idx] - 1, MAX ( nPontos - 1, 1 ) ) * plotW
+			        VAR mostrar =
+			            IF (
+			                nPontos <= 12 || MOD ( [Idx] - 1, 4 ) = 0,
+			                1,
+			                0
+			            )
+			        RETURN
+			            IF (
+			                mostrar = 1,
+			                "<text x='" & FORMAT ( xPos, "0.0", "en-US" ) & "' y='" & ( svgH - 8 ) & "' fill='#94A3B8' font-size='10' text-anchor='middle'>" & [MesAbrev] & "</text>",
+			                ""
+			            ),
+			        "",
+			        [AnoMesNum], ASC
+			    )
+			
+			VAR yMidVal  = maxSafe * 0.5
+			VAR yMidPos  = padT + plotH * 0.5
+			VAR yTopPos  = padT
+			
+			RETURN
+			"
+			<style>
+			    html, body {
+			        margin: 0 !important;
+			        padding: 0 !important;
+			        overflow: hidden !important;
+			        background: transparent !important;
+			        font-family: 'Segoe UI', sans-serif;
+			    }
+			</style>
+			
+			<div style='
+			    background: #1E293B;
+			    border: 1px solid #334155;
+			    border-radius: 10px;
+			    padding: 12px 14px;
+			    width: 100%;
+			    height: 100%;
+			    box-sizing: border-box;
+			    display: flex;
+			    flex-direction: column;
+			    justify-content: space-between;
+			'>
+			    <div style='display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;'>
+			        <div style='font-size: 14px; font-weight: 700; color: #F8FAFC;'>
+			            Evolução Mensal de Viagens por Perfil
+			        </div>
+			        <div style='display: flex; gap: 12px; font-size: 11px; font-weight: 600;'>
+			            <span style='color: #67E8F9;'>● Member</span>
+			            <span style='color: #FCD34D;'>● Casual</span>
+			        </div>
+			    </div>
+			
+			    <svg viewBox='0 0 " & svgW & " " & svgH & "' style='width: 100%; height: calc(100% - 24px); display: block;'>
+			        <!-- Linhas horizontais de grade -->
+			        <line x1='" & padL & "' y1='" & FORMAT ( yTopPos, "0.0", "en-US" ) & "' x2='" & ( svgW - padR ) & "' y2='" & FORMAT ( yTopPos, "0.0", "en-US" ) & "' stroke='#334155' stroke-width='1' stroke-dasharray='3,3'/>
+			        <line x1='" & padL & "' y1='" & FORMAT ( yMidPos, "0.0", "en-US" ) & "' x2='" & ( svgW - padR ) & "' y2='" & FORMAT ( yMidPos, "0.0", "en-US" ) & "' stroke='#334155' stroke-width='1' stroke-dasharray='3,3'/>
+			        <line x1='" & padL & "' y1='" & ( padT + plotH ) & "' x2='" & ( svgW - padR ) & "' y2='" & ( padT + plotH ) & "' stroke='#475569' stroke-width='1'/>
+			
+			        <!-- Rótulos eixo Y -->
+			        <text x='" & ( padL - 6 ) & "' y='" & ( padT + 4 ) & "' fill='#94A3B8' font-size='10' text-anchor='end'>" & FORMAT ( maxSafe, "#,0" ) & "</text>
+			        <text x='" & ( padL - 6 ) & "' y='" & FORMAT ( yMidPos + 4, "0.0", "en-US" ) & "' fill='#94A3B8' font-size='10' text-anchor='end'>" & FORMAT ( yMidVal, "#,0" ) & "</text>
+			        <text x='" & ( padL - 6 ) & "' y='" & ( padT + plotH + 4 ) & "' fill='#94A3B8' font-size='10' text-anchor='end'>0</text>
+			
+			        <!-- Série Casual (Âmbar) -->
+			        <polyline fill='none' stroke='#F59E0B' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round' points='" & ptsCasual & "'/>
+			
+			        <!-- Série Member (Ciano) -->
+			        <polyline fill='none' stroke='#06B6D4' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round' points='" & ptsMember & "'/>
+			
+			        <!-- Rótulos eixo X -->
+			        " & labelsX & "
+			    </svg>
+			</div>
+			"
+		lineageTag: 9f1fede0-26c7-4c3a-9186-78eae720139a
+
+	measure HTML_Grafico_02_Dia_Semana =
+			
+			VAR tBase =
+			    SUMMARIZE (
+			        dCalendario,
+			        dCalendario[DiaSemanaNum],
+			        dCalendario[DiaSemana],
+			        "MemberRides",
+			            CALCULATE (
+			                [Total Viagens],
+			                dPerfil[Perfil] = "member" || dPerfil[Perfil] = "Member" || dPerfil[Perfil] = "Membro Anual"
+			            ),
+			        "CasualRides",
+			            CALCULATE (
+			                [Total Viagens],
+			                dPerfil[Perfil] = "casual" || dPerfil[Perfil] = "Casual" || dPerfil[Perfil] = "Ciclista Casual"
+			            )
+			    )
+			VAR tOrdenada =
+			    ADDCOLUMNS (
+			        tBase,
+			        "Idx", RANKX ( tBase, [DiaSemanaNum], , ASC, DENSE )
+			    )
+			VAR nDias   = MAX ( COUNTROWS ( tOrdenada ), 1 )
+			VAR maxVal  = MAX ( MAXX ( tOrdenada, [MemberRides] ), MAXX ( tOrdenada, [CasualRides] ) )
+			VAR maxSafe = IF ( ISBLANK ( maxVal ) || maxVal = 0, 1, maxVal * 1.15 )
+			
+			VAR svgW  = 600
+			VAR svgH  = 195
+			VAR padL  = 48
+			VAR padR  = 14
+			VAR padT  = 14
+			VAR padB  = 28
+			VAR plotW = svgW - padL - padR
+			VAR plotH = svgH - padT - padB
+			
+			VAR grpW  = DIVIDE ( plotW, nDias )
+			VAR barW  = MIN ( grpW * 0.30, 18 )
+			VAR gapB  = 3
+			
+			VAR barrasSVG =
+			    CONCATENATEX (
+			        tOrdenada,
+			        VAR xCentro = padL + ( [Idx] - 0.5 ) * grpW
+			        VAR hMem    = DIVIDE ( COALESCE ( [MemberRides], 0 ), maxSafe ) * plotH
+			        VAR hCas    = DIVIDE ( COALESCE ( [CasualRides], 0 ), maxSafe ) * plotH
+			        VAR yMem    = padT + plotH - hMem
+			        VAR yCas    = padT + plotH - hCas
+			        VAR xMem    = xCentro - barW - ( gapB / 2 )
+			        VAR xCas    = xCentro + ( gapB / 2 )
+			        VAR rotulo  = LEFT ( [DiaSemana], 3 )
+			        RETURN
+			            "<rect x='" & FORMAT ( xMem, "0.0", "en-US" ) & "' y='" & FORMAT ( yMem, "0.0", "en-US" ) & "' width='" & FORMAT ( barW, "0.0", "en-US" ) & "' height='" & FORMAT ( hMem, "0.0", "en-US" ) & "' rx='3' fill='#06B6D4'/>" &
+			            "<rect x='" & FORMAT ( xCas, "0.0", "en-US" ) & "' y='" & FORMAT ( yCas, "0.0", "en-US" ) & "' width='" & FORMAT ( barW, "0.0", "en-US" ) & "' height='" & FORMAT ( hCas, "0.0", "en-US" ) & "' rx='3' fill='#F59E0B'/>" &
+			            "<text x='" & FORMAT ( xCentro, "0.0", "en-US" ) & "' y='" & ( svgH - 8 ) & "' fill='#94A3B8' font-size='10' text-anchor='middle'>" & rotulo & "</text>",
+			        "",
+			        [DiaSemanaNum], ASC
+			    )
+			
+			VAR yMidVal = maxSafe * 0.5
+			VAR yMidPos = padT + plotH * 0.5
+			
+			RETURN
+			"
+			<style>
+			    html, body {
+			        margin: 0 !important;
+			        padding: 0 !important;
+			        overflow: hidden !important;
+			        background: transparent !important;
+			        font-family: 'Segoe UI', sans-serif;
+			    }
+			</style>
+			
+			<div style='
+			    background: #1E293B;
+			    border: 1px solid #334155;
+			    border-radius: 10px;
+			    padding: 12px 14px;
+			    width: 100%;
+			    height: 100%;
+			    box-sizing: border-box;
+			    display: flex;
+			    flex-direction: column;
+			    justify-content: space-between;
+			'>
+			    <div style='display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;'>
+			        <div style='font-size: 14px; font-weight: 700; color: #F8FAFC;'>
+			            Volume por Dia da Semana
+			        </div>
+			        <div style='display: flex; gap: 12px; font-size: 11px; font-weight: 600;'>
+			            <span style='color: #67E8F9;'>● Member</span>
+			            <span style='color: #FCD34D;'>● Casual</span>
+			        </div>
+			    </div>
+			
+			    <svg viewBox='0 0 " & svgW & " " & svgH & "' style='width: 100%; height: calc(100% - 24px); display: block;'>
+			        <line x1='" & padL & "' y1='" & padT & "' x2='" & ( svgW - padR ) & "' y2='" & padT & "' stroke='#334155' stroke-width='1' stroke-dasharray='3,3'/>
+			        <line x1='" & padL & "' y1='" & FORMAT ( yMidPos, "0.0", "en-US" ) & "' x2='" & ( svgW - padR ) & "' y2='" & FORMAT ( yMidPos, "0.0", "en-US" ) & "' stroke='#334155' stroke-width='1' stroke-dasharray='3,3'/>
+			        <line x1='" & padL & "' y1='" & ( padT + plotH ) & "' x2='" & ( svgW - padR ) & "' y2='" & ( padT + plotH ) & "' stroke='#475569' stroke-width='1'/>
+			
+			        <text x='" & ( padL - 6 ) & "' y='" & ( padT + 4 ) & "' fill='#94A3B8' font-size='10' text-anchor='end'>" & FORMAT ( maxSafe, "#,0" ) & "</text>
+			        <text x='" & ( padL - 6 ) & "' y='" & FORMAT ( yMidPos + 4, "0.0", "en-US" ) & "' fill='#94A3B8' font-size='10' text-anchor='end'>" & FORMAT ( yMidVal, "#,0" ) & "</text>
+			        <text x='" & ( padL - 6 ) & "' y='" & ( padT + plotH + 4 ) & "' fill='#94A3B8' font-size='10' text-anchor='end'>0</text>
+			
+			        " & barrasSVG & "
+			    </svg>
+			</div>
+			"
+		lineageTag: 74ba21c9-d337-4d64-8424-4bd8666bde4b
+
+	measure HTML_Grafico_03_Curva_Horaria =
+			
+			VAR tBase =
+			    SUMMARIZE (
+			        gold_hourly_weekday_pattern,
+			        gold_hourly_weekday_pattern[start_hour],
+			        "MemberRides",
+			            CALCULATE (
+			                SUM ( gold_hourly_weekday_pattern[total_rides] ),
+			                dPerfil[Perfil] = "member" || dPerfil[Perfil] = "Member" || dPerfil[Perfil] = "Membro Anual"
+			            ),
+			        "CasualRides",
+			            CALCULATE (
+			                SUM ( gold_hourly_weekday_pattern[total_rides] ),
+			                dPerfil[Perfil] = "casual" || dPerfil[Perfil] = "Casual" || dPerfil[Perfil] = "Ciclista Casual"
+			            )
+			    )
+			VAR tOrdenada =
+			    ADDCOLUMNS (
+			        tBase,
+			        "Idx", RANKX ( tBase, [start_hour], , ASC, DENSE )
+			    )
+			VAR nHoras  = COUNTROWS ( tOrdenada )
+			VAR maxVal  = MAX ( MAXX ( tOrdenada, [MemberRides] ), MAXX ( tOrdenada, [CasualRides] ) )
+			VAR maxSafe = IF ( ISBLANK ( maxVal ) || maxVal = 0, 1, maxVal * 1.12 )
+			
+			VAR svgW  = 600
+			VAR svgH  = 195
+			VAR padL  = 48
+			VAR padR  = 18
+			VAR padT  = 14
+			VAR padB  = 28
+			VAR plotW = svgW - padL - padR
+			VAR plotH = svgH - padT - padB
+			
+			VAR ptsMember =
+			    CONCATENATEX (
+			        tOrdenada,
+			        VAR xPos = padL + DIVIDE ( [Idx] - 1, MAX ( nHoras - 1, 1 ) ) * plotW
+			        VAR yPos = padT + plotH - DIVIDE ( COALESCE ( [MemberRides], 0 ), maxSafe ) * plotH
+			        RETURN FORMAT ( xPos, "0.0", "en-US" ) & "," & FORMAT ( yPos, "0.0", "en-US" ),
+			        " ",
+			        [start_hour], ASC
+			    )
+			
+			VAR ptsCasual =
+			    CONCATENATEX (
+			        tOrdenada,
+			        VAR xPos = padL + DIVIDE ( [Idx] - 1, MAX ( nHoras - 1, 1 ) ) * plotW
+			        VAR yPos = padT + plotH - DIVIDE ( COALESCE ( [CasualRides], 0 ), maxSafe ) * plotH
+			        RETURN FORMAT ( xPos, "0.0", "en-US" ) & "," & FORMAT ( yPos, "0.0", "en-US" ),
+			        " ",
+			        [start_hour], ASC
+			    )
+			
+			VAR labelsX =
+			    CONCATENATEX (
+			        tOrdenada,
+			        VAR xPos = padL + DIVIDE ( [Idx] - 1, MAX ( nHoras - 1, 1 ) ) * plotW
+			        VAR mostrar = IF ( MOD ( [start_hour], 3 ) = 0 || [start_hour] = 23, 1, 0 )
+			        RETURN
+			            IF (
+			                mostrar = 1,
+			                "<text x='" & FORMAT ( xPos, "0.0", "en-US" ) & "' y='" & ( svgH - 8 ) & "' fill='#94A3B8' font-size='10' text-anchor='middle'>" & [start_hour] & "h</text>",
+			                ""
+			            ),
+			        "",
+			        [start_hour], ASC
+			    )
+			
+			VAR yMidVal = maxSafe * 0.5
+			VAR yMidPos = padT + plotH * 0.5
+			
+			RETURN
+			"
+			<style>
+			    html, body {
+			        margin: 0 !important;
+			        padding: 0 !important;
+			        overflow: hidden !important;
+			        background: transparent !important;
+			        font-family: 'Segoe UI', sans-serif;
+			    }
+			</style>
+			
+			<div style='
+			    background: #1E293B;
+			    border: 1px solid #334155;
+			    border-radius: 10px;
+			    padding: 12px 14px;
+			    width: 100%;
+			    height: 100%;
+			    box-sizing: border-box;
+			    display: flex;
+			    flex-direction: column;
+			    justify-content: space-between;
+			'>
+			    <div style='display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;'>
+			        <div style='font-size: 14px; font-weight: 700; color: #F8FAFC;'>
+			            Curva Horária de Demanda (0h - 23h)
+			        </div>
+			        <div style='display: flex; gap: 12px; font-size: 11px; font-weight: 600;'>
+			            <span style='color: #67E8F9;'>● Member</span>
+			            <span style='color: #FCD34D;'>● Casual</span>
+			        </div>
+			    </div>
+			
+			    <svg viewBox='0 0 " & svgW & " " & svgH & "' style='width: 100%; height: calc(100% - 24px); display: block;'>
+			        <line x1='" & padL & "' y1='" & padT & "' x2='" & ( svgW - padR ) & "' y2='" & padT & "' stroke='#334155' stroke-width='1' stroke-dasharray='3,3'/>
+			        <line x1='" & padL & "' y1='" & FORMAT ( yMidPos, "0.0", "en-US" ) & "' x2='" & ( svgW - padR ) & "' y2='" & FORMAT ( yMidPos, "0.0", "en-US" ) & "' stroke='#334155' stroke-width='1' stroke-dasharray='3,3'/>
+			        <line x1='" & padL & "' y1='" & ( padT + plotH ) & "' x2='" & ( svgW - padR ) & "' y2='" & ( padT + plotH ) & "' stroke='#475569' stroke-width='1'/>
+			
+			        <text x='" & ( padL - 6 ) & "' y='" & ( padT + 4 ) & "' fill='#94A3B8' font-size='10' text-anchor='end'>" & FORMAT ( maxSafe, "#,0" ) & "</text>
+			        <text x='" & ( padL - 6 ) & "' y='" & FORMAT ( yMidPos + 4, "0.0", "en-US" ) & "' fill='#94A3B8' font-size='10' text-anchor='end'>" & FORMAT ( yMidVal, "#,0" ) & "</text>
+			        <text x='" & ( padL - 6 ) & "' y='" & ( padT + plotH + 4 ) & "' fill='#94A3B8' font-size='10' text-anchor='end'>0</text>
+			
+			        <polyline fill='none' stroke='#F59E0B' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round' points='" & ptsCasual & "'/>
+			        <polyline fill='none' stroke='#06B6D4' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round' points='" & ptsMember & "'/>
+			
+			        " & labelsX & "
+			    </svg>
+			</div>
+			"
+		lineageTag: 5986b595-2ca8-4803-8750-800602dd5355
+
+	measure HTML_Grafico_04_Duracao_Fim_Semana =
+			
+			VAR tCats =
+			    DATATABLE (
+			        "Ordem", INTEGER,
+			        "FlagWeekend", BOOLEAN,
+			        "Rotulo", STRING,
+			        {
+			            { 1, FALSE(), "Dia Útil" },
+			            { 2, TRUE(),  "Fim de Semana" }
+			        }
+			    )
+			VAR tDados =
+			    ADDCOLUMNS (
+			        tCats,
+			        "MemberDur",
+			            VAR fW = [FlagWeekend]
+			            RETURN
+			                CALCULATE (
+			                    [Duração Média (min)],
+			                    gold_daily_kpis[is_weekend] = fW,
+			                    gold_daily_kpis[member_casual] = "member"
+			                ),
+			        "CasualDur",
+			            VAR fW = [FlagWeekend]
+			            RETURN
+			                CALCULATE (
+			                    [Duração Média (min)],
+			                    gold_daily_kpis[is_weekend] = fW,
+			                    gold_daily_kpis[member_casual] = "casual"
+			                )
+			    )
+			VAR maxVal  = MAX ( MAXX ( tDados, [MemberDur] ), MAXX ( tDados, [CasualDur] ) )
+			VAR maxSafe = IF ( ISBLANK ( maxVal ) || maxVal = 0, 1, maxVal * 1.18 )
+			
+			VAR svgW  = 800
+			VAR svgH  = 135
+			VAR padL  = 115
+			VAR padR  = 55
+			VAR padT  = 10
+			VAR padB  = 12
+			VAR plotW = svgW - padL - padR
+			VAR plotH = svgH - padT - padB
+			
+			VAR grpH  = DIVIDE ( plotH, 2 )
+			VAR barH  = 18
+			VAR gapB  = 5
+			
+			VAR barrasSVG =
+			    CONCATENATEX (
+			        tDados,
+			        VAR yCentro = padT + ( [Ordem] - 0.5 ) * grpH
+			        VAR wMem    = DIVIDE ( COALESCE ( [MemberDur], 0 ), maxSafe ) * plotW
+			        VAR wCas    = DIVIDE ( COALESCE ( [CasualDur], 0 ), maxSafe ) * plotW
+			        VAR yMem    = yCentro - barH - ( gapB / 2 )
+			        VAR yCas    = yCentro + ( gapB / 2 )
+			        VAR vMemTxt = FORMAT ( COALESCE ( [MemberDur], 0 ), "0.0" ) & " min"
+			        VAR vCasTxt = FORMAT ( COALESCE ( [CasualDur], 0 ), "0.0" ) & " min"
+			        RETURN
+			            "<text x='" & ( padL - 12 ) & "' y='" & FORMAT ( yCentro + 4, "0.0", "en-US" ) & "' fill='#E2E8F0' font-size='13' font-weight='700' text-anchor='end'>" & [Rotulo] & "</text>" &
+			            "<rect x='" & padL & "' y='" & FORMAT ( yMem, "0.0", "en-US" ) & "' width='" & FORMAT ( MAX ( wMem, 2 ), "0.0", "en-US" ) & "' height='" & barH & "' rx='4' fill='#06B6D4'/>" &
+			            "<text x='" & FORMAT ( padL + MAX ( wMem, 2 ) + 8, "0.0", "en-US" ) & "' y='" & FORMAT ( yMem + 13, "0.0", "en-US" ) & "' fill='#67E8F9' font-size='12' font-weight='700'>" & vMemTxt & "</text>" &
+			            "<rect x='" & padL & "' y='" & FORMAT ( yCas, "0.0", "en-US" ) & "' width='" & FORMAT ( MAX ( wCas, 2 ), "0.0", "en-US" ) & "' height='" & barH & "' rx='4' fill='#F59E0B'/>" &
+			            "<text x='" & FORMAT ( padL + MAX ( wCas, 2 ) + 8, "0.0", "en-US" ) & "' y='" & FORMAT ( yCas + 13, "0.0", "en-US" ) & "' fill='#FCD34D' font-size='12' font-weight='700'>" & vCasTxt & "</text>",
+			        "",
+			        [Ordem], ASC
+			    )
+			
+			RETURN
+			"
+			<style>
+			    html, body {
+			        margin: 0 !important;
+			        padding: 0 !important;
+			        overflow: hidden !important;
+			        background: transparent !important;
+			        font-family: 'Segoe UI', sans-serif;
+			    }
+			</style>
+			
+			<div style='
+			    background: #1E293B;
+			    border: 1px solid #334155;
+			    border-radius: 10px;
+			    padding: 10px 14px;
+			    width: 100%;
+			    height: 100%;
+			    box-sizing: border-box;
+			    display: flex;
+			    flex-direction: column;
+			    justify-content: space-between;
+			'>
+			    <div style='display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px;'>
+			        <div style='font-size: 14px; font-weight: 700; color: #F8FAFC;'>
+			            Duração Média (min): Dia Útil vs. Fim de Semana
+			        </div>
+			        <div style='display: flex; gap: 14px; font-size: 11px; font-weight: 600; white-space: nowrap;'>
+			            <span style='color: #67E8F9;'>● Member</span>
+			            <span style='color: #FCD34D;'>● Casual</span>
+			        </div>
+			    </div>
+			
+			    <svg viewBox='0 0 " & svgW & " " & svgH & "' style='width: 100%; height: calc(100% - 22px); display: block;'>
+			        <line x1='" & padL & "' y1='" & padT & "' x2='" & padL & "' y2='" & ( padT + plotH ) & "' stroke='#475569' stroke-width='1'/>
+			        <line x1='" & FORMAT ( padL + plotW * 0.5, "0.0", "en-US" ) & "' y1='" & padT & "' x2='" & FORMAT ( padL + plotW * 0.5, "0.0", "en-US" ) & "' stroke='#334155' stroke-width='1' stroke-dasharray='3,3'/>
+			        <line x1='" & FORMAT ( padL + plotW, "0.0", "en-US" ) & "' y1='" & padT & "' x2='" & FORMAT ( padL + plotW, "0.0", "en-US" ) & "' stroke='#334155' stroke-width='1' stroke-dasharray='3,3'/>
+			
+			        " & barrasSVG & "
+			    </svg>
+			</div>
+			"
+		lineageTag: 6876e24d-fbc7-4ee9-ab81-be9ab6434514
+
+	measure HTML_Topo_Comportamento =
+			
+			VAR vAno =
+			    IF (
+			        ISFILTERED ( dAno[start_year] ),
+			        CONCATENATEX ( VALUES ( dAno[start_year] ), dAno[start_year], ", " ),
+			        "Todos os Anos (37 Meses)"
+			    )
+			VAR vPerfil =
+			    IF (
+			        ISFILTERED ( dPerfil[Perfil] ),
+			        CONCATENATEX ( VALUES ( dPerfil[Perfil] ), dPerfil[Perfil], ", " ),
+			        "Member & Casual"
+			    )
+			
+			VAR vTotal = SUM ( gold_daily_kpis[total_rides] )
+			VAR vDuracao =
+			    DIVIDE (
+			        SUMX ( gold_daily_kpis, gold_daily_kpis[avg_duration_min] * gold_daily_kpis[total_rides] ),
+			        vTotal,
+			        0
+			    )
+			VAR vDistancia =
+			    DIVIDE (
+			        SUMX ( gold_daily_kpis, gold_daily_kpis[avg_distance_km] * gold_daily_kpis[total_rides] ),
+			        vTotal,
+			        0
+			    )
+			VAR vIdaVolta = SUM ( gold_daily_kpis[round_trips_count] )
+			
+			VAR tDuracao        = FORMAT ( vDuracao, "0.0" ) & " min"
+			VAR tDistancia      = FORMAT ( vDistancia, "0.00" ) & " km"
+			VAR tPctIdaVolta    = FORMAT ( DIVIDE ( vIdaVolta, vTotal, 0 ), "0.0%" )
+			VAR tViagensIdaVolta = FORMAT ( vIdaVolta, "#,0" )
+			
+			VAR css = "<style>html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important;font-family:'Segoe UI',sans-serif;}</style>"
+			VAR banner = "<div style='background:linear-gradient(135deg,#192642 0%,#10192E 100%);border:1px solid #2D4A7C;border-left:5px solid #5CE1E6;border-radius:10px;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 0 18px rgba(92,225,230,0.22);box-sizing:border-box;'><div style='min-width:0;'><div style='font-size:18px;font-weight:800;letter-spacing:0.3px;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>CYCLISTIC BIKE-SHARE <span style='color:#5CE1E6;text-shadow:0 0 10px #5CE1E6;'>|</span> Comportamento e Duração</div><div style='font-size:12px;color:#BAE6FD;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>Duração, Distância, Ida e Volta e Padrão Dia Útil vs. Fim de Semana • Camada Gold</div></div><div style='display:flex;gap:8px;align-items:center;flex-shrink:0;white-space:nowrap;'><span style='background:rgba(92,225,230,0.16);border:1px solid rgba(92,225,230,0.75);color:#A5F3FC;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;box-shadow:0 0 10px rgba(92,225,230,0.25);'>" & vAno & "</span><span style='background:rgba(249,248,113,0.16);border:1px solid rgba(249,248,113,0.75);color:#FEF9C3;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;box-shadow:0 0 10px rgba(249,248,113,0.25);'>" & vPerfil & "</span></div></div>"
+			
+			VAR kpi1 = "<div style='background:#141D33;border:1px solid #2B4470;border-top:3px solid #F9F871;border-radius:10px;padding:8px 12px;box-shadow:0 0 14px rgba(249,248,113,0.15);overflow:hidden;'><div style='font-size:11px;color:#CBD5E1;font-weight:700;letter-spacing:0.5px;white-space:nowrap;'>DURAÇÃO MÉDIA</div><div style='font-size:22px;font-weight:800;color:#F9F871;text-shadow:0 0 10px rgba(249,248,113,0.45);margin-top:4px;line-height:1.15;white-space:nowrap;'>" & tDuracao & "</div></div>"
+			VAR kpi2 = "<div style='background:#141D33;border:1px solid #2B4470;border-top:3px solid #64FFDA;border-radius:10px;padding:8px 12px;box-shadow:0 0 14px rgba(100,255,218,0.15);overflow:hidden;'><div style='font-size:11px;color:#CBD5E1;font-weight:700;letter-spacing:0.5px;white-space:nowrap;'>DISTÂNCIA MÉDIA</div><div style='font-size:22px;font-weight:800;color:#64FFDA;text-shadow:0 0 10px rgba(100,255,218,0.45);margin-top:4px;line-height:1.15;white-space:nowrap;'>" & tDistancia & "</div></div>"
+			VAR kpi3 = "<div style='background:#141D33;border:1px solid #2B4470;border-top:3px solid #E08CFF;border-radius:10px;padding:8px 12px;box-shadow:0 0 14px rgba(224,140,255,0.15);overflow:hidden;'><div style='font-size:11px;color:#CBD5E1;font-weight:700;letter-spacing:0.5px;white-space:nowrap;'>% IDA E VOLTA</div><div style='font-size:22px;font-weight:800;color:#E08CFF;text-shadow:0 0 10px rgba(224,140,255,0.45);margin-top:4px;line-height:1.15;white-space:nowrap;'>" & tPctIdaVolta & "</div></div>"
+			VAR kpi4 = "<div style='background:#141D33;border:1px solid #2B4470;border-top:3px solid #5CE1E6;border-radius:10px;padding:8px 12px;box-shadow:0 0 14px rgba(92,225,230,0.15);overflow:hidden;'><div style='font-size:11px;color:#CBD5E1;font-weight:700;letter-spacing:0.5px;white-space:nowrap;'>VIAGENS IDA E VOLTA</div><div style='font-size:22px;font-weight:800;color:#5CE1E6;text-shadow:0 0 10px rgba(92,225,230,0.45);margin-top:4px;line-height:1.15;white-space:nowrap;'>" & tViagensIdaVolta & "</div></div>"
+			
+			RETURN
+			    css & "<div style='display:flex;flex-direction:column;gap:8px;width:100%;overflow:hidden;box-sizing:border-box;'>" &
+			    banner &
+			    "<div style='display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;overflow:hidden;box-sizing:border-box;'>" &
+			    kpi1 & kpi2 & kpi3 & kpi4 &
+			    "</div></div>"
+		lineageTag: b5f182b3-c89c-4d57-ac38-10310e7c154c
+
+	measure HTML_Comp_01_Duracao_DiaUtil_Fds =
+			
+			VAR durUtilM =
+			    CALCULATE (
+			        DIVIDE ( SUMX ( gold_daily_kpis, gold_daily_kpis[avg_duration_min] * gold_daily_kpis[total_rides] ), SUM ( gold_daily_kpis[total_rides] ), 0 ),
+			        gold_daily_kpis[is_weekend] = FALSE (),
+			        gold_daily_kpis[member_casual] = "member"
+			    )
+			VAR durUtilC =
+			    CALCULATE (
+			        DIVIDE ( SUMX ( gold_daily_kpis, gold_daily_kpis[avg_duration_min] * gold_daily_kpis[total_rides] ), SUM ( gold_daily_kpis[total_rides] ), 0 ),
+			        gold_daily_kpis[is_weekend] = FALSE (),
+			        gold_daily_kpis[member_casual] = "casual"
+			    )
+			VAR durFdsM =
+			    CALCULATE (
+			        DIVIDE ( SUMX ( gold_daily_kpis, gold_daily_kpis[avg_duration_min] * gold_daily_kpis[total_rides] ), SUM ( gold_daily_kpis[total_rides] ), 0 ),
+			        gold_daily_kpis[is_weekend] = TRUE (),
+			        gold_daily_kpis[member_casual] = "member"
+			    )
+			VAR durFdsC =
+			    CALCULATE (
+			        DIVIDE ( SUMX ( gold_daily_kpis, gold_daily_kpis[avg_duration_min] * gold_daily_kpis[total_rides] ), SUM ( gold_daily_kpis[total_rides] ), 0 ),
+			        gold_daily_kpis[is_weekend] = TRUE (),
+			        gold_daily_kpis[member_casual] = "casual"
+			    )
+			
+			VAR maxVal = MAX ( MAX ( durUtilM, durUtilC ), MAX ( durFdsM, durFdsC ) )
+			VAR maxSafe = IF ( ISBLANK ( maxVal ) || maxVal = 0, 1, maxVal )
+			
+			VAR wUM = FORMAT ( DIVIDE ( durUtilM, maxSafe ) * 82, "0.0", "en-US" )
+			VAR wUC = FORMAT ( DIVIDE ( durUtilC, maxSafe ) * 82, "0.0", "en-US" )
+			VAR wFM = FORMAT ( DIVIDE ( durFdsM, maxSafe ) * 82, "0.0", "en-US" )
+			VAR wFC = FORMAT ( DIVIDE ( durFdsC, maxSafe ) * 82, "0.0", "en-US" )
+			
+			VAR css = "<style>html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:transparent!important;font-family:'Segoe UI',sans-serif;}</style>"
+			VAR boxOpen = "<div style='background:#141D33;border:1px solid #2B4470;border-radius:10px;padding:12px 16px;width:100%;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 0 16px rgba(92,225,230,0.12);'>"
+			VAR header = "<div style='display:flex;align-items:center;justify-content:space-between;gap:8px;'><div style='font-size:13px;font-weight:700;color:#FFFFFF;white-space:nowrap;'>Duração Média (min): Dia Útil vs. Fim de Semana</div><div style='display:flex;gap:12px;font-size:11px;font-weight:700;white-space:nowrap;'><span style='color:#5CE1E6;'>● Member</span><span style='color:#F9F871;'>● Casual</span></div></div>"
+			
+			VAR grpUtil = "<div style='display:flex;align-items:center;gap:12px;'><div style='width:86px;text-align:right;font-size:12px;font-weight:700;color:#E2E8F0;flex-shrink:0;'>Dia Útil</div><div style='flex:1;display:flex;flex-direction:column;gap:6px;'><div style='display:flex;align-items:center;gap:8px;'><div style='width:" & wUM & "%;height:16px;background:linear-gradient(90deg,#38BDF8 0%,#5CE1E6 100%);border-radius:4px;box-shadow:0 0 10px rgba(92,225,230,0.5);'></div><span style='font-size:11px;font-weight:800;color:#A5F3FC;white-space:nowrap;'>" & FORMAT ( durUtilM, "0.0" ) & " min</span></div><div style='display:flex;align-items:center;gap:8px;'><div style='width:" & wUC & "%;height:16px;background:linear-gradient(90deg,#FDE047 0%,#F9F871 100%);border-radius:4px;box-shadow:0 0 10px rgba(249,248,113,0.45);'></div><span style='font-size:11px;font-weight:800;color:#FEF9C3;white-space:nowrap;'>" & FORMAT ( durUtilC, "0.0" ) & " min</span></div></div></div>"
+			
+			VAR grpFds = "<div style='display:flex;align-items:center;gap:12px;'><div style='width:86px;text-align:right;font-size:12px;font-weight:700;color:#E2E8F0;flex-shrink:0;'>Fim de Semana</div><div style='flex:1;display:flex;flex-direction:column;gap:6px;'><div style='display:flex;align-items:center;gap:8px;'><div style='width:" & wFM & "%;height:16px;background:linear-gradient(90deg,#38BDF8 0%,#5CE1E6 100%);border-radius:4px;box-shadow:0 0 10px rgba(92,225,230,0.5);'></div><span style='font-size:11px;font-weight:800;color:#A5F3FC;white-space:nowrap;'>" & FORMAT ( durFdsM, "0.0" ) & " min</span></div><div style='display:flex;align-items:center;gap:8px;'><div style='width:" & wFC & "%;height:16px;background:linear-gradient(90deg,#FDE047 0%,#F9F871 100%);border-radius:4px;box-shadow:0 0 10px rgba(249,248,113,0.45);'></div><span style='font-size:11px;font-weight:800;color:#FEF9C3;white-space:nowrap;'>" & FORMAT ( durFdsC, "0.0" ) & " min</span></div></div></div>"
+			
+			RETURN
+			    css & boxOpen & header & "<div style='flex:1;display:flex;flex-direction:column;justify-content:space-around;padding:6px 0;'>" & grpUtil & grpFds & "</div></div>"
+		lineageTag: 4b6e1284-b581-4410-a392-b54487ea8978
+
+	measure HTML_Comp_02_Distancia_IdaVolta =
+			
+			VAR distM =
+			    CALCULATE (
+			        DIVIDE ( SUMX ( gold_daily_kpis, gold_daily_kpis[avg_distance_km] * gold_daily_kpis[total_rides] ), SUM ( gold_daily_kpis[total_rides] ), 0 ),
+			        gold_daily_kpis[member_casual] = "member"
+			    )
+			VAR distC =
+			    CALCULATE (
+			        DIVIDE ( SUMX ( gold_daily_kpis, gold_daily_kpis[avg_distance_km] * gold_daily_kpis[total_rides] ), SUM ( gold_daily_kpis[total_rides] ), 0 ),
+			        gold_daily_kpis[member_casual] = "casual"
+			    )
+			VAR rtM =
+			    CALCULATE (
+			        DIVIDE ( SUM ( gold_daily_kpis[round_trips_count] ), SUM ( gold_daily_kpis[total_rides] ), 0 ),
+			        gold_daily_kpis[member_casual] = "member"
+			    )
+			VAR rtC =
+			    CALCULATE (
+			        DIVIDE ( SUM ( gold_daily_kpis[round_trips_count] ), SUM ( gold_daily_kpis[total_rides] ), 0 ),
+			        gold_daily_kpis[member_casual] = "casual"
+			    )
+			
+			VAR wDistM = FORMAT ( MIN ( DIVIDE ( distM, 3.0 ) * 100, 100 ), "0.0", "en-US" )
+			VAR wDistC = FORMAT ( MIN ( DIVIDE ( distC, 3.0 ) * 100, 100 ), "0.0", "en-US" )
+			VAR wRtM   = FORMAT ( MIN ( rtM * 100, 100 ), "0.0", "en-US" )
+			VAR wRtC   = FORMAT ( MIN ( rtC * 100, 100 ), "0.0", "en-US" )
+			
+			VAR css = "<style>html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:transparent!important;font-family:'Segoe UI',sans-serif;}</style>"
+			VAR boxOpen = "<div style='background:#141D33;border:1px solid #2B4470;border-radius:10px;padding:12px 16px;width:100%;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 0 16px rgba(92,225,230,0.12);'>"
+			VAR header = "<div style='display:flex;align-items:center;justify-content:space-between;gap:8px;'><div style='font-size:13px;font-weight:700;color:#FFFFFF;white-space:nowrap;'>Distância Média e % Ida e Volta por Perfil</div><div style='display:flex;gap:12px;font-size:11px;font-weight:700;white-space:nowrap;'><span style='color:#5CE1E6;'>● Member</span><span style='color:#F9F871;'>● Casual</span></div></div>"
+			
+			VAR secDist = "<div style='display:flex;flex-direction:column;gap:6px;'><div style='font-size:10px;font-weight:700;color:#94A3B8;letter-spacing:0.6px;'>DISTÂNCIA MÉDIA (KM)</div><div style='display:flex;align-items:center;gap:10px;'><span style='width:52px;font-size:11px;font-weight:700;color:#5CE1E6;'>Member</span><div style='flex:1;height:10px;background:#0C1324;border-radius:999px;overflow:hidden;'><div style='width:" & wDistM & "%;height:100%;background:#5CE1E6;border-radius:999px;box-shadow:0 0 8px rgba(92,225,230,0.6);'></div></div><span style='width:54px;text-align:right;font-size:12px;font-weight:800;color:#FFFFFF;'>" & FORMAT ( distM, "0.00" ) & " km</span></div><div style='display:flex;align-items:center;gap:10px;'><span style='width:52px;font-size:11px;font-weight:700;color:#F9F871;'>Casual</span><div style='flex:1;height:10px;background:#0C1324;border-radius:999px;overflow:hidden;'><div style='width:" & wDistC & "%;height:100%;background:#F9F871;border-radius:999px;box-shadow:0 0 8px rgba(249,248,113,0.55);'></div></div><span style='width:54px;text-align:right;font-size:12px;font-weight:800;color:#FFFFFF;'>" & FORMAT ( distC, "0.00" ) & " km</span></div></div>"
+			
+			VAR secRt = "<div style='display:flex;flex-direction:column;gap:6px;'><div style='font-size:10px;font-weight:700;color:#94A3B8;letter-spacing:0.6px;'>TAXA DE IDA E VOLTA (%)</div><div style='display:flex;align-items:center;gap:10px;'><span style='width:52px;font-size:11px;font-weight:700;color:#5CE1E6;'>Member</span><div style='flex:1;height:10px;background:#0C1324;border-radius:999px;overflow:hidden;'><div style='width:" & wRtM & "%;height:100%;background:#5CE1E6;border-radius:999px;box-shadow:0 0 8px rgba(92,225,230,0.6);'></div></div><span style='width:54px;text-align:right;font-size:12px;font-weight:800;color:#FFFFFF;'>" & FORMAT ( rtM, "0.0%" ) & "</span></div><div style='display:flex;align-items:center;gap:10px;'><span style='width:52px;font-size:11px;font-weight:700;color:#F9F871;'>Casual</span><div style='flex:1;height:10px;background:#0C1324;border-radius:999px;overflow:hidden;'><div style='width:" & wRtC & "%;height:100%;background:#F9F871;border-radius:999px;box-shadow:0 0 8px rgba(249,248,113,0.55);'></div></div><span style='width:54px;text-align:right;font-size:12px;font-weight:800;color:#FFFFFF;'>" & FORMAT ( rtC, "0.0%" ) & "</span></div></div>"
+			
+			RETURN
+			    css & boxOpen & header & "<div style='flex:1;display:flex;flex-direction:column;justify-content:space-around;padding:4px 0;'>" & secDist & secRt & "</div></div>"
+		lineageTag: cf9990af-e93a-4587-a7d3-f52da943b050
+
+	measure HTML_Comp_03_Evolucao_Duracao =
+			
+			VAR tMeses =
+			    ADDCOLUMNS (
+			        VALUES ( gold_daily_kpis[year_month] ),
+			        "Idx", RANKX ( ALLSELECTED ( gold_daily_kpis[year_month] ), gold_daily_kpis[year_month], , ASC, DENSE ),
+			        "DurM", COALESCE ( CALCULATE ( DIVIDE ( SUMX ( gold_daily_kpis, gold_daily_kpis[avg_duration_min] * gold_daily_kpis[total_rides] ), SUM ( gold_daily_kpis[total_rides] ), 0 ), gold_daily_kpis[member_casual] = "member" ), 0 ),
+			        "DurC", COALESCE ( CALCULATE ( DIVIDE ( SUMX ( gold_daily_kpis, gold_daily_kpis[avg_duration_min] * gold_daily_kpis[total_rides] ), SUM ( gold_daily_kpis[total_rides] ), 0 ), gold_daily_kpis[member_casual] = "casual" ), 0 )
+			    )
+			VAR totalPts = COUNTROWS ( tMeses )
+			VAR denomPts = IF ( totalPts <= 1, 1, totalPts - 1 )
+			VAR maxV = MAX ( MAXX ( tMeses, [DurM] ), MAXX ( tMeses, [DurC] ) )
+			VAR maxSafe = IF ( ISBLANK ( maxV ) || maxV = 0, 50, CEILING ( maxV, 10 ) )
+			
+			VAR svgW = 960
+			VAR svgH = 190
+			VAR padL = 44
+			VAR padR = 20
+			VAR padT = 16
+			VAR padB = 26
+			VAR plotW = svgW - padL - padR
+			VAR plotH = svgH - padT - padB
+			
+			VAR ptsM =
+			    CONCATENATEX (
+			        tMeses,
+			        VAR x = padL + DIVIDE ( [Idx] - 1, denomPts ) * plotW
+			        VAR y = padT + plotH - DIVIDE ( [DurM], maxSafe ) * plotH
+			        RETURN FORMAT ( x, "0.0", "en-US" ) & "," & FORMAT ( y, "0.0", "en-US" ),
+			        " ",
+			        gold_daily_kpis[year_month], ASC
+			    )
+			
+			VAR ptsC =
+			    CONCATENATEX (
+			        tMeses,
+			        VAR x = padL + DIVIDE ( [Idx] - 1, denomPts ) * plotW
+			        VAR y = padT + plotH - DIVIDE ( [DurC], maxSafe ) * plotH
+			        RETURN FORMAT ( x, "0.0", "en-US" ) & "," & FORMAT ( y, "0.0", "en-US" ),
+			        " ",
+			        gold_daily_kpis[year_month], ASC
+			    )
+			
+			VAR eixoX =
+			    CONCATENATEX (
+			        FILTER ( tMeses, MOD ( [Idx] - 1, 4 ) = 0 || [Idx] = totalPts ),
+			        VAR x = padL + DIVIDE ( [Idx] - 1, denomPts ) * plotW
+			        RETURN "<text x='" & FORMAT ( x, "0.0", "en-US" ) & "' y='" & ( svgH - 6 ) & "' text-anchor='middle' fill='#BAE6FD' font-size='10' font-weight='600'>" & gold_daily_kpis[year_month] & "</text>",
+			        ""
+			    )
+			
+			VAR css = "<style>html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:transparent!important;font-family:'Segoe UI',sans-serif;}</style>"
+			VAR boxOpen = "<div style='background:#141D33;border:1px solid #2B4470;border-radius:10px;padding:12px 16px;width:100%;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 0 16px rgba(92,225,230,0.12);'>"
+			VAR header = "<div style='display:flex;align-items:center;justify-content:space-between;gap:8px;'><div style='font-size:13px;font-weight:700;color:#FFFFFF;white-space:nowrap;'>Evolução Mensal da Duração Média (min) por Perfil</div><div style='display:flex;gap:14px;font-size:11px;font-weight:700;white-space:nowrap;'><span style='color:#5CE1E6;'>● Member</span><span style='color:#F9F871;'>● Casual</span></div></div>"
+			VAR svgOpen = "<div style='flex:1;min-height:0;width:100%;'><svg viewBox='0 0 " & svgW & " " & svgH & "' preserveAspectRatio='none' style='width:100%;height:100%;display:block;'><defs><filter id='brightGlow' x='-10%' y='-30%' width='120%' height='160%'><feGaussianBlur stdDeviation='2.4' result='blur'/><feMerge><feMergeNode in='blur'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs>"
+			VAR gridY = "<text x='36' y='" & ( padT + 4 ) & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & FORMAT ( maxSafe, "0.0" ) & "</text><text x='36' y='" & ( padT + plotH * 0.5 + 4 ) & "' text-anchor='end' fill='#94A3B8' font-size='10'>" & FORMAT ( maxSafe / 2, "0.0" ) & "</text><text x='36' y='" & ( padT + plotH + 4 ) & "' text-anchor='end' fill='#94A3B8' font-size='10'>0</text><line x1='" & padL & "' y1='" & padT & "' x2='" & ( svgW - padR ) & "' y2='" & padT & "' stroke='#243B64' stroke-width='1' stroke-dasharray='3,4'/><line x1='" & padL & "' y1='" & ( padT + plotH * 0.5 ) & "' x2='" & ( svgW - padR ) & "' y2='" & ( padT + plotH * 0.5 ) & "' stroke='#243B64' stroke-width='1' stroke-dasharray='3,4'/><line x1='" & padL & "' y1='" & ( padT + plotH ) & "' x2='" & ( svgW - padR ) & "' y2='" & ( padT + plotH ) & "' stroke='#2B4470' stroke-width='1'/>"
+			VAR lines = "<polyline fill='none' stroke='#5CE1E6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' filter='url(#brightGlow)' points='" & ptsM & "'/><polyline fill='none' stroke='#F9F871' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' filter='url(#brightGlow)' points='" & ptsC & "'/>"
+			
+			RETURN
+			    css & boxOpen & header & svgOpen & gridY & lines & eixoX & "</svg></div></div>"
+		lineageTag: 4bd8793d-4cdc-4a88-a8d0-72fa69e78762
+
+	column started_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: cf76c980-ce61-4b99-9379-10becab02d75
+		summarizeBy: none
+		sourceColumn: started_date
+
+		variation Variação
+			isDefault
+			relationship: db8dd227-5a49-4677-b867-94c7c24fa1c3
+			defaultHierarchy: LocalDateTable_09b65e31-7498-4fa6-8167-274d89535ed5.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year_month
+		dataType: string
+		lineageTag: 5d32c16b-28a0-4ca1-81af-ff436a3ec5b6
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_year
+		dataType: int64
+		formatString: 0
+		lineageTag: d155a3f8-2860-4404-b2d2-c64c2d980dd9
+		summarizeBy: none
+		sourceColumn: start_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_month
+		dataType: int64
+		formatString: 0
+		lineageTag: 9876f32e-812c-435d-87b3-81ce25917e73
+		summarizeBy: none
+		sourceColumn: start_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_casual
+		dataType: string
+		lineageTag: 0cc9af82-82cb-4728-a76b-b6113e21d27f
+		summarizeBy: none
+		sourceColumn: member_casual
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 92f42a91-d8b6-4b4b-a2c2-baf0730eb6cb
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_rides
+		dataType: int64
+		formatString: 0
+		lineageTag: f9697e29-8a02-46db-95f6-f7715815c175
+		summarizeBy: sum
+		sourceColumn: total_rides
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_duration_min
+		dataType: double
+		lineageTag: 996ed659-88d1-492b-a3df-f6bbca2c9a34
+		summarizeBy: sum
+		sourceColumn: avg_duration_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_duration_min
+		dataType: double
+		lineageTag: e7ffe16d-4ba4-4992-8874-ce70574087ca
+		summarizeBy: sum
+		sourceColumn: median_duration_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_distance_km
+		dataType: double
+		lineageTag: f0370b11-dc19-45ea-b6f7-f4ad62487ac3
+		summarizeBy: sum
+		sourceColumn: avg_distance_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column short_rides_count
+		dataType: int64
+		formatString: 0
+		lineageTag: de14bf88-4271-4b3d-b911-d72d67d9276e
+		summarizeBy: sum
+		sourceColumn: short_rides_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column round_trips_count
+		dataType: int64
+		formatString: 0
+		lineageTag: b1f92545-8793-4acd-9e6b-7096000e6bfd
+		summarizeBy: sum
+		sourceColumn: round_trips_count
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_daily_kpis = m
+		mode: import
+		source =
+				let
+				  Origem = DatabricksMultiCloud.Catalogs("dbc-63ce2688-1ea4.cloud.databricks.com", "/sql/1.0/warehouses/157b27a36afc2769", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navegação 1" = Origem{[Name = "case_study_1", Kind = "Database"]}[Data],
+				  #"Navegação 2" = #"Navegação 1"{[Name = "03_gold", Kind = "Schema"]}[Data],
+				  #"Navegação 3" = #"Navegação 2"{[Name = "gold_daily_kpis", Kind = "View"]}[Data]
+				in
+				  #"Navegação 3"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "7bdfafca7ccdd7cfe366",
+  "position": {
+    "x": 12.857142857142858,
+    "y": 474.28571428571433,
+    "z": 7000,
+    "height": 245.71428571428572,
+    "width": 1244.2857142857144,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+    "query": {
+      "queryState": {
+        "content": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_daily_kpis"
+                    }
+                  },
+                  "Property": "HTML_Grafico_04_Duracao_Fim_Semana"
+                }
+              },
+              "queryRef": "gold_daily_kpis.HTML_Grafico_04_Duracao_Fim_Semana",
+              "nativeQueryRef": "HTML_Grafico_04_Duracao_Fim_Semana"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "compatibility": [
+        {
+          "properties": {
+            "legacyRendering": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

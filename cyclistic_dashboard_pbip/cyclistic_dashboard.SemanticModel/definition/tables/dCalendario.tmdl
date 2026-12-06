@@ -1,0 +1,65 @@
+table dCalendario
+	lineageTag: 55dd8f17-13c0-4bc0-9baf-18582e62de56
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: dd/MM/yyyy
+		lineageTag: 28d1e7da-fbfd-4986-9b7b-6178d26c2bb2
+		isNameInferred
+		sourceColumn: [Date]
+
+	column year_month
+		lineageTag: e00a809a-055b-4b97-8e37-3ce54f2ff104
+		isNameInferred
+		sourceColumn: [year_month]
+
+	column Ano
+		lineageTag: 3060eb76-7f13-4425-8011-a6893ef58e86
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano]
+
+	column MesNum
+		lineageTag: ed28e09c-ecf6-4831-9a7b-3516f06270b5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MesNum]
+
+	column MesNome
+		lineageTag: 9b56cd64-ccdc-440e-a5bb-c5c3a4145ab6
+		isNameInferred
+		sourceColumn: [MesNome]
+		sortByColumn: MesNum
+
+	column DiaSemanaNum
+		lineageTag: a291f3dc-de3d-4a6a-aa3a-ab285e974e63
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DiaSemanaNum]
+
+	column DiaSemana
+		lineageTag: 70c94525-1529-4f1a-8564-336a34a8a67c
+		isNameInferred
+		sourceColumn: [DiaSemana]
+		sortByColumn: DiaSemanaNum
+
+	column FimDeSemana
+		lineageTag: 597031cb-66e0-4116-a155-f84f3cb181de
+		isNameInferred
+		sourceColumn: [FimDeSemana]
+
+	partition dCalendario = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(
+				    CALENDAR(MIN('gold_daily_kpis'[started_date]), MAX('gold_daily_kpis'[started_date])),
+				    "year_month", FORMAT([Date], "yyyy-MM"),
+				    "Ano", YEAR([Date]),
+				    "MesNum", MONTH([Date]),
+				    "MesNome", FORMAT([Date], "mmmm"),
+				    "DiaSemanaNum", WEEKDAY([Date], 2),
+				    "DiaSemana", FORMAT([Date], "ddd"),
+				    "FimDeSemana", IF(WEEKDAY([Date], 2) >= 6, "Fim de Semana", "Dia Útil")
+				)
+

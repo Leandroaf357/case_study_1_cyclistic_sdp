@@ -1,0 +1,304 @@
+table gold_hourly_weekday_pattern
+	lineageTag: aed3c37b-f5ba-4f57-8b8c-2357bde8f5b1
+
+	measure 'Viagens (Horário)' = SUM('gold_hourly_weekday_pattern'[total_rides])
+		formatString: #,0
+		displayFolder: 03. Padrão Horário
+		lineageTag: 4d484f65-9ab3-4d09-98ff-ee3489370cfa
+
+	measure HTML_Topo_Temporal =
+			
+			VAR vAno =
+			    IF (
+			        ISFILTERED ( dAno[start_year] ),
+			        CONCATENATEX ( VALUES ( dAno[start_year] ), dAno[start_year], ", " ),
+			        "Todos os Anos (37 Meses)"
+			    )
+			VAR vPerfil =
+			    IF (
+			        ISFILTERED ( dPerfil[Perfil] ),
+			        CONCATENATEX ( VALUES ( dPerfil[Perfil] ), dPerfil[Perfil], ", " ),
+			        "Member & Casual"
+			    )
+			
+			VAR vTotal = SUM ( gold_hourly_weekday_pattern[total_rides] )
+			VAR vFds =
+			    CALCULATE (
+			        SUM ( gold_hourly_weekday_pattern[total_rides] ),
+			        gold_hourly_weekday_pattern[is_weekend] = TRUE ()
+			    )
+			VAR pFds  = FORMAT ( DIVIDE ( vFds, vTotal, 0 ), "0.0%" )
+			VAR pUtil = FORMAT ( 1 - DIVIDE ( vFds, vTotal, 0 ), "0.0%" )
+			
+			VAR tHoras =
+			    SUMMARIZE (
+			        gold_hourly_weekday_pattern,
+			        gold_hourly_weekday_pattern[start_hour],
+			        "Vol", SUM ( gold_hourly_weekday_pattern[total_rides] )
+			    )
+			VAR vHoraPico =
+			    MAXX ( TOPN ( 1, tHoras, [Vol], DESC ), gold_hourly_weekday_pattern[start_hour] )
+			VAR txtHoraPico = FORMAT ( vHoraPico, "00" ) & "h"
+			
+			VAR tDias =
+			    SUMMARIZE (
+			        gold_hourly_weekday_pattern,
+			        gold_hourly_weekday_pattern[day_of_week_name],
+			        "Vol", SUM ( gold_hourly_weekday_pattern[total_rides] )
+			    )
+			VAR txtDiaPico =
+			    MAXX ( TOPN ( 1, tDias, [Vol], DESC ), gold_hourly_weekday_pattern[day_of_week_name] )
+			
+			VAR css = "<style>html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important;font-family:'Segoe UI',sans-serif;}</style>"
+			VAR banner = "<div style='background:linear-gradient(135deg,#091736 0%,#050B1A 100%);border:1px solid #16407A;border-left:5px solid #00F0FF;border-radius:10px;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 0 18px rgba(0,240,255,0.22);box-sizing:border-box;'><div style='min-width:0;'><div style='font-size:18px;font-weight:800;letter-spacing:0.3px;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>CYCLISTIC BIKE-SHARE <span style='color:#00F0FF;text-shadow:0 0 8px #00F0FF;'>|</span> Padrões Temporais</div><div style='font-size:12px;color:#A5D8FF;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>Intensidade por Dia da Semana e Curva Horária (0h–23h) • Camada Gold</div></div><div style='display:flex;gap:8px;align-items:center;flex-shrink:0;white-space:nowrap;'><span style='background:rgba(0,240,255,0.14);border:1px solid rgba(0,240,255,0.7);color:#7DF9FF;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;box-shadow:0 0 8px rgba(0,240,255,0.25);'>" & vAno & "</span><span style='background:rgba(0,255,163,0.14);border:1px solid rgba(0,255,163,0.7);color:#7CFFD4;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;box-shadow:0 0 8px rgba(0,255,163,0.25);'>" & vPerfil & "</span></div></div>"
+			
+			VAR kpi1 = "<div style='background:#070D1F;border:1px solid #14305E;border-top:3px solid #00F0FF;border-radius:10px;padding:8px 12px;box-shadow:0 0 12px rgba(0,240,255,0.14);overflow:hidden;'><div style='font-size:11px;color:#93C5FD;font-weight:700;letter-spacing:0.5px;white-space:nowrap;'>HORA DE PICO</div><div style='font-size:22px;font-weight:800;color:#00F0FF;text-shadow:0 0 10px rgba(0,240,255,0.55);margin-top:4px;line-height:1.15;white-space:nowrap;'>" & txtHoraPico & "</div></div>"
+			VAR kpi2 = "<div style='background:#070D1F;border:1px solid #14305E;border-top:3px solid #00FFA3;border-radius:10px;padding:8px 12px;box-shadow:0 0 12px rgba(0,255,163,0.14);overflow:hidden;'><div style='font-size:11px;color:#93C5FD;font-weight:700;letter-spacing:0.5px;white-space:nowrap;'>DIA MAIS MOVIMENTADO</div><div style='font-size:22px;font-weight:800;color:#00FFA3;text-shadow:0 0 10px rgba(0,255,163,0.5);margin-top:4px;line-height:1.15;white-space:nowrap;'>" & txtDiaPico & "</div></div>"
+			VAR kpi3 = "<div style='background:#070D1F;border:1px solid #14305E;border-top:3px solid #0077FF;border-radius:10px;padding:8px 12px;box-shadow:0 0 12px rgba(0,119,255,0.16);overflow:hidden;'><div style='font-size:11px;color:#93C5FD;font-weight:700;letter-spacing:0.5px;white-space:nowrap;'>% DIAS ÚTEIS</div><div style='font-size:22px;font-weight:800;color:#60A5FA;text-shadow:0 0 10px rgba(0,119,255,0.5);margin-top:4px;line-height:1.15;white-space:nowrap;'>" & pUtil & "</div></div>"
+			VAR kpi4 = "<div style='background:#070D1F;border:1px solid #14305E;border-top:3px solid #38BDF8;border-radius:10px;padding:8px 12px;box-shadow:0 0 12px rgba(56,189,248,0.16);overflow:hidden;'><div style='font-size:11px;color:#93C5FD;font-weight:700;letter-spacing:0.5px;white-space:nowrap;'>% FIM DE SEMANA</div><div style='font-size:22px;font-weight:800;color:#7DD3FC;text-shadow:0 0 10px rgba(56,189,248,0.55);margin-top:4px;line-height:1.15;white-space:nowrap;'>" & pFds & "</div></div>"
+			
+			RETURN
+			    css & "<div style='display:flex;flex-direction:column;gap:8px;width:100%;overflow:hidden;box-sizing:border-box;'>" &
+			    banner &
+			    "<div style='display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;overflow:hidden;box-sizing:border-box;'>" &
+			    kpi1 & kpi2 & kpi3 & kpi4 &
+			    "</div></div>"
+		lineageTag: 40bc450d-a814-40af-9d5f-2f82c39b70f5
+
+	measure HTML_Temporal_01_Heatmap_Dia_Hora =
+			
+			VAR tBase =
+			    SUMMARIZE (
+			        gold_hourly_weekday_pattern,
+			        gold_hourly_weekday_pattern[day_of_week_num],
+			        gold_hourly_weekday_pattern[day_of_week_name],
+			        gold_hourly_weekday_pattern[start_hour],
+			        "Vol", SUM ( gold_hourly_weekday_pattern[total_rides] )
+			    )
+			VAR maxVol = MAXX ( tBase, [Vol] )
+			VAR maxSafe = IF ( ISBLANK ( maxVol ) || maxVol = 0, 1, maxVol )
+			
+			VAR minDay = MINX ( tBase, [day_of_week_num] )
+			VAR cellW = 34
+			VAR cellH = 22
+			VAR gap = 4
+			VAR offX = 56
+			VAR offY = 14
+			
+			VAR celulasSVG =
+			    CONCATENATEX (
+			        tBase,
+			        VAR rIdx = [day_of_week_num] - minDay
+			        VAR cIdx = [start_hour]
+			        VAR x = offX + cIdx * ( cellW + gap )
+			        VAR y = offY + rIdx * ( cellH + gap )
+			        VAR ratio = DIVIDE ( [Vol], maxSafe, 0 )
+			        VAR cor =
+			            SWITCH (
+			                TRUE (),
+			                ratio >= 0.80, "#00F0FF",
+			                ratio >= 0.60, "#00FFA3",
+			                ratio >= 0.40, "#0077FF",
+			                ratio >= 0.20, "#3B28CC",
+			                "#111D3B"
+			            )
+			        VAR op = FORMAT ( 0.28 + ratio * 0.72, "0.00", "en-US" )
+			        VAR filtro = IF ( ratio >= 0.70, " filter='url(#coldGlow)'", "" )
+			        RETURN
+			            "<rect x='" & x & "' y='" & y & "' width='" & cellW & "' height='" & cellH & "' rx='4' fill='" & cor & "' fill-opacity='" & op & "'" & filtro & "/>",
+			        ""
+			    )
+			
+			VAR tDiasUnicos =
+			    SUMMARIZE (
+			        tBase,
+			        gold_hourly_weekday_pattern[day_of_week_num],
+			        gold_hourly_weekday_pattern[day_of_week_name]
+			    )
+			VAR rotulosDias =
+			    CONCATENATEX (
+			        tDiasUnicos,
+			        VAR rIdx = [day_of_week_num] - minDay
+			        VAR y = offY + rIdx * ( cellH + gap ) + 15
+			        RETURN
+			            "<text x='46' y='" & y & "' text-anchor='end' fill='#A5D8FF' font-size='11' font-weight='700'>" & LEFT ( [day_of_week_name], 3 ) & "</text>",
+			        ""
+			    )
+			
+			VAR tHorasUnicas = VALUES ( gold_hourly_weekday_pattern[start_hour] )
+			VAR rotulosHoras =
+			    CONCATENATEX (
+			        tHorasUnicas,
+			        VAR h = gold_hourly_weekday_pattern[start_hour]
+			        VAR x = offX + h * ( cellW + gap ) + ( cellW / 2 )
+			        RETURN
+			            "<text x='" & FORMAT ( x, "0.0", "en-US" ) & "' y='210' text-anchor='middle' fill='#7DD3FC' font-size='10' font-weight='600'>" & FORMAT ( h, "00" ) & "h</text>",
+			        ""
+			    )
+			
+			VAR css = "<style>html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:transparent!important;font-family:'Segoe UI',sans-serif;}</style>"
+			VAR boxOpen = "<div style='background:#070D1F;border:1px solid #14305E;border-radius:10px;padding:10px 14px;width:100%;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 0 16px rgba(0,119,255,0.14);'>"
+			VAR header = "<div style='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;'><div style='font-size:13px;font-weight:700;color:#FFFFFF;white-space:nowrap;'>Mapa de Calor Temporal • Dia da Semana × Hora do Dia</div><div style='display:flex;gap:10px;font-size:10px;font-weight:700;white-space:nowrap;'><span style='color:#60A5FA;'>■ Baixo</span><span style='color:#0077FF;'>■ Médio</span><span style='color:#00FFA3;'>■ Alto</span><span style='color:#00F0FF;'>■ Pico Neon</span></div></div>"
+			VAR svgOpen = "<div style='flex:1;min-height:0;width:100%;display:flex;align-items:center;'><svg viewBox='0 0 975 220' preserveAspectRatio='xMidYMid meet' style='width:100%;height:100%;display:block;'><defs><filter id='coldGlow' x='-25%' y='-25%' width='150%' height='150%'><feGaussianBlur stdDeviation='2.4' result='blur'/><feMerge><feMergeNode in='blur'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs>"
+			
+			RETURN
+			    css & boxOpen & header & svgOpen & rotulosDias & celulasSVG & rotulosHoras & "</svg></div></div>"
+		lineageTag: e94b41a7-cfc7-46f8-ba01-7afd884d96ff
+
+	measure HTML_Temporal_02_Curva_Horaria =
+			
+			VAR tHoras =
+			    ADDCOLUMNS (
+			        VALUES ( gold_hourly_weekday_pattern[start_hour] ),
+			        "VolM", COALESCE ( CALCULATE ( SUM ( gold_hourly_weekday_pattern[total_rides] ), gold_hourly_weekday_pattern[member_casual] = "member" ), 0 ),
+			        "VolC", COALESCE ( CALCULATE ( SUM ( gold_hourly_weekday_pattern[total_rides] ), gold_hourly_weekday_pattern[member_casual] = "casual" ), 0 )
+			    )
+			VAR maxM = MAXX ( tHoras, [VolM] )
+			VAR maxC = MAXX ( tHoras, [VolC] )
+			VAR maxV = IF ( maxM > maxC, maxM, maxC )
+			VAR maxSafe = IF ( ISBLANK ( maxV ) || maxV = 0, 1, maxV )
+			
+			VAR svgW = 960
+			VAR svgH = 195
+			VAR padL = 44
+			VAR padR = 20
+			VAR padT = 16
+			VAR padB = 26
+			VAR plotW = svgW - padL - padR
+			VAR plotH = svgH - padT - padB
+			
+			VAR ptsM =
+			    CONCATENATEX (
+			        tHoras,
+			        VAR x = padL + DIVIDE ( gold_hourly_weekday_pattern[start_hour], 23 ) * plotW
+			        VAR y = padT + plotH - DIVIDE ( [VolM], maxSafe ) * plotH
+			        RETURN FORMAT ( x, "0.0", "en-US" ) & "," & FORMAT ( y, "0.0", "en-US" ),
+			        " ",
+			        gold_hourly_weekday_pattern[start_hour], ASC
+			    )
+			
+			VAR ptsC =
+			    CONCATENATEX (
+			        tHoras,
+			        VAR x = padL + DIVIDE ( gold_hourly_weekday_pattern[start_hour], 23 ) * plotW
+			        VAR y = padT + plotH - DIVIDE ( [VolC], maxSafe ) * plotH
+			        RETURN FORMAT ( x, "0.0", "en-US" ) & "," & FORMAT ( y, "0.0", "en-US" ),
+			        " ",
+			        gold_hourly_weekday_pattern[start_hour], ASC
+			    )
+			
+			VAR eixoX =
+			    CONCATENATEX (
+			        FILTER ( tHoras, MOD ( gold_hourly_weekday_pattern[start_hour], 2 ) = 0 ),
+			        VAR h = gold_hourly_weekday_pattern[start_hour]
+			        VAR x = padL + DIVIDE ( h, 23 ) * plotW
+			        RETURN "<text x='" & FORMAT ( x, "0.0", "en-US" ) & "' y='" & ( svgH - 6 ) & "' text-anchor='middle' fill='#7DD3FC' font-size='10' font-weight='600'>" & FORMAT ( h, "00" ) & "h</text>",
+			        ""
+			    )
+			
+			VAR css = "<style>html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:transparent!important;font-family:'Segoe UI',sans-serif;}</style>"
+			VAR boxOpen = "<div style='background:#070D1F;border:1px solid #14305E;border-radius:10px;padding:10px 14px;width:100%;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 0 16px rgba(0,240,255,0.14);'>"
+			VAR header = "<div style='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;'><div style='font-size:13px;font-weight:700;color:#FFFFFF;white-space:nowrap;'>Curva Horária de Demanda (0h–23h) • Member vs. Casual</div><div style='display:flex;gap:14px;font-size:11px;font-weight:700;white-space:nowrap;'><span style='color:#00F0FF;'>● Member (Ciano)</span><span style='color:#00FFA3;'>● Casual (Menta)</span></div></div>"
+			VAR svgOpen = "<div style='flex:1;min-height:0;width:100%;'><svg viewBox='0 0 " & svgW & " " & svgH & "' preserveAspectRatio='none' style='width:100%;height:100%;display:block;'><defs><filter id='lineGlow' x='-10%' y='-30%' width='120%' height='160%'><feGaussianBlur stdDeviation='2.8' result='blur'/><feMerge><feMergeNode in='blur'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs>"
+			VAR grid = "<line x1='" & padL & "' y1='" & ( padT + plotH * 0.25 ) & "' x2='" & ( svgW - padR ) & "' y2='" & ( padT + plotH * 0.25 ) & "' stroke='#142952' stroke-width='1' stroke-dasharray='3,4'/><line x1='" & padL & "' y1='" & ( padT + plotH * 0.50 ) & "' x2='" & ( svgW - padR ) & "' y2='" & ( padT + plotH * 0.50 ) & "' stroke='#142952' stroke-width='1' stroke-dasharray='3,4'/><line x1='" & padL & "' y1='" & ( padT + plotH * 0.75 ) & "' x2='" & ( svgW - padR ) & "' y2='" & ( padT + plotH * 0.75 ) & "' stroke='#142952' stroke-width='1' stroke-dasharray='3,4'/>"
+			VAR lines = "<polyline fill='none' stroke='#00F0FF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' filter='url(#lineGlow)' points='" & ptsM & "'/><polyline fill='none' stroke='#00FFA3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' filter='url(#lineGlow)' points='" & ptsC & "'/>"
+			
+			RETURN
+			    css & boxOpen & header & svgOpen & grid & lines & eixoX & "</svg></div></div>"
+		lineageTag: 2d7dabc5-d339-43e2-9fbd-9d248b84d103
+
+	column start_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 2e09c5db-3433-48b7-9539-aa4624f77a40
+		summarizeBy: none
+		sourceColumn: start_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_casual
+		dataType: string
+		lineageTag: 888e6252-2c4f-42ee-a8a9-401cf49c7948
+		summarizeBy: none
+		sourceColumn: member_casual
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 66493023-702c-43f8-9eed-733918a598a3
+		summarizeBy: none
+		sourceColumn: day_of_week_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week_name
+		dataType: string
+		lineageTag: ac9e7d10-1f05-413c-a347-6b9476350a65
+		summarizeBy: none
+		sourceColumn: day_of_week_name
+		sortByColumn: day_of_week_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0c2215cf-53a3-4268-be50-179d5d51f526
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 584b24c0-08c5-4803-aa3a-4fe58bff86fd
+		summarizeBy: none
+		sourceColumn: start_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_rides
+		dataType: int64
+		formatString: 0
+		lineageTag: fac4d701-8839-44a6-8f82-506e1d3e68ae
+		summarizeBy: sum
+		sourceColumn: total_rides
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_duration_min
+		dataType: double
+		lineageTag: e711ef12-dff0-4534-a46e-387ecbd0e941
+		summarizeBy: sum
+		sourceColumn: avg_duration_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_duration_min
+		dataType: double
+		lineageTag: 8281a81d-da1f-41e3-81f0-f6fdb96f6fbc
+		summarizeBy: sum
+		sourceColumn: median_duration_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition gold_hourly_weekday_pattern = m
+		mode: import
+		source =
+				let
+				  Origem = DatabricksMultiCloud.Catalogs("dbc-63ce2688-1ea4.cloud.databricks.com", "/sql/1.0/warehouses/157b27a36afc2769", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navegação 1" = Origem{[Name = "case_study_1", Kind = "Database"]}[Data],
+				  #"Navegação 2" = #"Navegação 1"{[Name = "03_gold", Kind = "Schema"]}[Data],
+				  #"Navegação 3" = #"Navegação 2"{[Name = "gold_hourly_weekday_pattern", Kind = "View"]}[Data]
+				in
+				  #"Navegação 3"
+
+	annotation PBI_ResultType = Table
+

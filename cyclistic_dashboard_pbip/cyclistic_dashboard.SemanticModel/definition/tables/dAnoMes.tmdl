@@ -1,0 +1,48 @@
+table dAnoMes
+	lineageTag: 80cdef7c-289f-40c4-89de-e95b22f4045b
+
+	column year_month
+		lineageTag: e366c2b4-cbf8-4b3d-981f-27ee69be4f91
+		isNameInferred
+		sourceColumn: [year_month]
+
+	column start_year
+		lineageTag: d969e2a4-8190-482b-aab1-ab2bbc1af735
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [start_year]
+
+	column start_month
+		lineageTag: 2a9554ac-9493-4150-801a-190b0c49727d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [start_month]
+
+	column AnoMesNum
+		lineageTag: 92b77703-9c17-4e58-bc73-2ce80ecb6c5f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [AnoMesNum]
+
+	column MesAbrev
+		lineageTag: f0c0a501-9a2e-4160-a244-a9b0144b140c
+		isNameInferred
+		sourceColumn: [MesAbrev]
+		sortByColumn: AnoMesNum
+
+	partition dAnoMes = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(
+				    DISTINCT(
+				        SELECTCOLUMNS(
+				            CALENDAR(MIN('gold_daily_kpis'[started_date]), MAX('gold_daily_kpis'[started_date])),
+				            "year_month", FORMAT([Date], "yyyy-MM"),
+				            "start_year", YEAR([Date]),
+				            "start_month", MONTH([Date])
+				        )
+				    ),
+				    "AnoMesNum", [start_year] * 100 + [start_month],
+				    "MesAbrev", FORMAT(DATE([start_year], [start_month], 1), "mmm/yy")
+				)
+

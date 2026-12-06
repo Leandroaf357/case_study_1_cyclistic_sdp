@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "e80ec267d90e6452b862",
+  "position": {
+    "x": 10,
+    "y": 0,
+    "z": 0,
+    "height": 181.42857142857144,
+    "width": 1258.5714285714287,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+    "query": {
+      "queryState": {
+        "content": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bike_type_performance"
+                    }
+                  },
+                  "Property": "HTML_Topo_Frota"
+                }
+              },
+              "queryRef": "gold_bike_type_performance.HTML_Topo_Frota",
+              "nativeQueryRef": "HTML_Topo_Frota"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "compatibility": [
+        {
+          "properties": {
+            "legacyRendering": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,33 @@
+table dPerfil
+	lineageTag: 4c8fa322-0031-44d1-983e-85e0eb34f553
+
+	column member_casual
+		lineageTag: 7c8b841d-9e43-4b7f-aa1a-8df2f26b585a
+		isNameInferred
+		sourceColumn: [member_casual]
+
+	column Perfil
+		lineageTag: aca1fb01-bbb1-4bbb-907b-46ec8e5d62c7
+		isNameInferred
+		sourceColumn: [Perfil]
+		sortByColumn: Ordem
+
+	column Ordem
+		lineageTag: c1d2343e-0aa2-4714-b46e-332dd4b3a7f2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ordem]
+
+	partition dPerfil = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "member_casual", STRING,
+				    "Perfil", STRING,
+				    "Ordem", INTEGER,
+				    {
+				        {"member", "Membro Anual", 1},
+				        {"casual", "Ciclista Casual", 2}
+				    }
+				)
+

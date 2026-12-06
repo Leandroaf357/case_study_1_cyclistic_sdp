@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "d87d8e50513ed6f5cac3",
+  "position": {
+    "x": 9.988851727982162,
+    "y": 184.08026755852842,
+    "z": 3,
+    "height": 268.27201783723524,
+    "width": 1258.5953177257525,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+    "query": {
+      "queryState": {
+        "content": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_hourly_weekday_pattern"
+                    }
+                  },
+                  "Property": "HTML_Temporal_01_Heatmap_Dia_Hora"
+                }
+              },
+              "queryRef": "gold_hourly_weekday_pattern.HTML_Temporal_01_Heatmap_Dia_Hora",
+              "nativeQueryRef": "HTML_Temporal_01_Heatmap_Dia_Hora"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "compatibility": [
+        {
+          "properties": {
+            "legacyRendering": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
